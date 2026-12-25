@@ -910,6 +910,61 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
   #stickerPanel,.sticker-bubble,.sticker-bubble .sticker-pop{transition:none}
   .sticker-bubble .sticker-pop,#stickerBtn.shake{animation:none}
 }
+
+/* ============================================================
+   ИНДИКАТОР КАРТ СОПЕРНИКА: мини-рубашки веером + точное число
+   пилюлей под аватаром (перекрывает его нижний край, поэтому
+   строка соперников почти не растёт). Рубашки — тот же .fanbacks,
+   что и раньше, поэтому экипированная косметика рубашек
+   (body[data-cardback]) применяется к ним автоматически.
+   Одна карта — золотая подсветка с пульсацией; «Вышел» — вместо
+   числа, аватар и имя приглушены, сама плашка читаема.
+   ============================================================ */
+#table{inset:124px 2px 2px}
+.handcount{position:relative;z-index:3;display:inline-flex;align-items:center;gap:6px;
+  margin-top:-11px;padding:2px 9px 2px 7px;border-radius:999px;vertical-align:top;
+  background:#17102ef2;border:1.5px solid #995cff73;box-shadow:0 4px 12px #000a}
+.seat .fanbacks{display:flex;align-items:center;width:auto;height:auto;margin:0}
+.seat .fanbacks i{position:relative;left:auto;bottom:auto;width:13px;height:18px;
+  margin-left:-8px;border-radius:3px;box-shadow:1px 1px 4px #0009}
+.seat .fanbacks i:first-child{margin-left:0}
+.handnum{font-size:15px;font-weight:950;line-height:1;color:#fff;
+  font-variant-numeric:tabular-nums}
+.seat .name{margin-top:2px}
+.handcount.last{border-color:var(--gold);
+  background:linear-gradient(180deg,#3a2a08f5,#241a04f5);
+  box-shadow:0 0 0 1.5px #ffc94d66,0 0 14px #ffc94d59,0 4px 12px #000a;
+  animation:lastCardPulse 1.15s ease-in-out infinite alternate}
+.handcount.last .handnum{color:var(--gold);font-size:16px}
+.handcount.last .fanbacks i{border-color:var(--gold)}
+@keyframes lastCardPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+.handcount.zero{opacity:.78;border-color:#ffffff2e;padding-left:9px}
+.handcount.zero .handnum{color:#b9b0d8}
+.handcount.outstatus{margin-top:-9px;padding:4px 11px;font-size:11.5px;font-weight:950;
+  line-height:1.25;letter-spacing:.6px;text-transform:uppercase;color:#cfc7ee;
+  border-color:#ffffff30;background:#14102ae6}
+.seat.out{opacity:1;filter:none}
+.seat.out .avatarwrap,.seat.out .name{opacity:.42;filter:grayscale(.75)}
+@media(max-width:430px){
+  .handcount{gap:5px;padding:2px 8px 2px 6px}
+  .handcount.zero{padding-left:8px}
+  .seat .fanbacks i{width:12px;height:17px;margin-left:-7.5px}
+  .handnum{font-size:14.5px}
+}
+@media(min-width:700px){
+  #table{inset:132px 4px 4px}
+  .handcount{padding:3px 11px 3px 8px}
+  .seat .fanbacks i{width:15px;height:21px;margin-left:-9px}
+  .handnum{font-size:16px}
+  .handcount.last .handnum{font-size:17px}
+}
+@media(max-height:660px){
+  #table{inset:110px 2px 2px}
+  .seat .fanbacks i{width:12px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .handcount.last{animation:none}
+}
 </style>
 </head>
 <body>
@@ -2514,21 +2569,37 @@ function render(){
   state.players.forEach((p,i)=>{
     if(i===0)return;
     const pos=positions[i-1],el=document.createElement('div');
-    el.className='seat'+(act===i&&!state.finished?' active':'')+(p.hand.length===0?' out':'');
+    /* Индикатор карт берётся напрямую из игрового состояния при каждой
+       отрисовке, отдельного счётчика нет: render() вызывается после
+       каждого действия (queueNextTurn/requestRoundEnd/finishRound),
+       поэтому атака, защита, подкидывание, взятие и добор в конце
+       раунда обновляют число сразу. «Вышел» — только когда карт нет
+       и добрать уже нельзя (колода пуста): временный ноль в середине
+       раунда при живой колоде не выход, drawCards доберёт ему карты. */
+    const count=p.hand.length;
+    const isOut=count===0&&state.deck.length===0&&
+      !(state.taking&&i===state.defender);
+    el.className='seat'+(act===i&&!state.finished&&!isOut?' active':'')+(isOut?' out':'');
     el.style.left=pos[0]+'%';el.style.top=pos[1]+'%';
-    const backs=Math.min(p.hand.length,6);let fan='';
+    const backs=Math.min(count,6);let fan='';
     for(let k=0;k<backs;k++){
-      const rot=(k-(backs-1)/2)*13;
+      const rot=(k-(backs-1)/2)*7;
       fan+='<i style="transform:rotate('+rot+'deg)"></i>';
     }
-    const role=p.hand.length===0?'ВЫШЕЛ':
+    const role=isOut?'':
       (state.taking&&i===state.defender?'БЕРЁТ':
       (state.phase==='throw'&&i===state.throwTurn?'ПОДКИДЫВАЕТ':
       (i===state.attacker?'ХОДИТ':(i===state.defender?'ОТБИВАЕТСЯ':''))));
-    el.innerHTML='<div class="fanbacks">'+fan+'</div>'+
-      '<div class="avatarwrap">'+(act===i&&!state.finished&&!state.resolving?timerHTML():'')+
-      '<div class="avatar" style="background:'+BOT_COLORS[i-1]+'">'+BOT_FACES[i-1]+'</div>'+
-      '<div class="badge">'+p.hand.length+'</div></div>'+
+    const indicator=isOut
+      ?'<span class="handcount outstatus" role="img" aria-label="'+
+        p.name+': вышел из партии">Вышел</span>'
+      :'<span class="handcount'+(count===1?' last':'')+(count===0?' zero':'')+
+        '" role="img" aria-label="'+p.name+': карт — '+count+'">'+
+        '<span class="fanbacks" aria-hidden="true">'+fan+'</span>'+
+        '<b class="handnum" aria-hidden="true">'+count+'</b></span>';
+    el.innerHTML='<div class="avatarwrap">'+(act===i&&!state.finished&&!state.resolving?timerHTML():'')+
+      '<div class="avatar" style="background:'+BOT_COLORS[i-1]+'">'+BOT_FACES[i-1]+'</div></div>'+
+      indicator+
       '<span class="name">'+p.name+'</span>'+
       '<span class="role">'+role+'</span>';
     seats.appendChild(el);
