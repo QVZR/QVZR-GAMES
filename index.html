@@ -12,6 +12,7 @@
   --bg:#090b12; --panel:#171d2a; --panel2:#1f2740;
   --purple:#995cff; --purple2:#6d3bd1; --cyan:#4ce3c1;
   --text:#f4f6fb; --muted:#a7b0c4; --red:#ff5470; --gold:#ffc94d;
+  --card-anim:480ms; --banner-anim:460ms;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
@@ -70,16 +71,21 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 .modecard.sel{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple),0 10px 28px #995cff33;
   background:linear-gradient(165deg,#2c2350,#181d33)}
 .modecard.sel .check{background:var(--purple);border-color:var(--purple);color:#fff}
-.counts{display:flex;gap:9px}
-.countbtn{flex:1;height:52px;border-radius:15px;font-size:18px;font-weight:900;
-  background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;transition:all .15s}
-.countbtn:active{transform:scale(.95)}
-.countbtn.sel{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 22px #4ce3c12e;
+.counts,.speeds{display:flex;gap:9px}
+.countbtn,.speedbtn{flex:1;height:52px;border-radius:15px;font-size:18px;font-weight:900;
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;transition:all .2s}
+.speedbtn{font-size:14px;padding:0 6px}
+.countbtn:active,.speedbtn:active{transform:scale(.96)}
+.countbtn.sel,.speedbtn.sel{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 22px #4ce3c12e;
   background:linear-gradient(165deg,#173a3c,#14202e)}
-.playbtn{width:100%;margin-top:24px;padding:17px;border-radius:17px;font-size:20px;font-weight:950;
-  letter-spacing:2px;color:#0b2b22;background:linear-gradient(180deg,#7df0d2,var(--cyan) 55%,#2bb894);
-  box-shadow:0 6px 0 #177a5f,0 16px 34px #4ce3c144;transition:transform .1s,box-shadow .1s}
+.playrow{display:grid;grid-template-columns:1.25fr .95fr;gap:10px;margin-top:24px}
+.playbtn{width:100%;padding:17px 10px;border-radius:17px;font-size:18px;font-weight:950;
+  letter-spacing:1.2px;color:#0b2b22;background:linear-gradient(180deg,#7df0d2,var(--cyan) 55%,#2bb894);
+  box-shadow:0 6px 0 #177a5f,0 16px 34px #4ce3c144;transition:transform .12s,box-shadow .12s}
 .playbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #177a5f,0 8px 18px #4ce3c144}
+.onlinebtn{width:100%;padding:17px 8px;border-radius:17px;font-size:15px;font-weight:950;letter-spacing:.8px;
+  color:#8d99b5;background:linear-gradient(165deg,#1a2133,#121826);border:2px dashed #3c4960;
+  cursor:not-allowed;opacity:.78}
 .hint{text-align:center;color:#7d879c;font-size:12px;margin-top:14px;line-height:1.6}
 
 /* ---------- игра ---------- */
@@ -112,7 +118,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   color:#fff;background:linear-gradient(180deg,#3a2a6eee,#241b45ee);border:1.5px solid var(--purple);
   box-shadow:0 8px 24px #000a,0 0 20px #995cff55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #banner.mine{border-color:var(--cyan);box-shadow:0 8px 24px #000a,0 0 22px #4ce3c166}
-#banner.pop{animation:pop .3s ease}
+#banner.pop{animation:pop var(--banner-anim) ease}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.8)}60%{transform:translate(-50%,-50%) scale(1.07)}100%{transform:translate(-50%,-50%) scale(1)}}
 #message{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:6;width:86%;
   text-align:center;font-size:12px;font-weight:700;color:#cfd7ea;text-shadow:0 2px 8px #000}
@@ -156,10 +162,11 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 
 #tablecards{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;
   width:min(58%,430px);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 14px}
-.attackpair{position:relative;width:52px;height:72px;animation:deal .28s ease}
-@keyframes deal{from{opacity:0;transform:translateY(-16px) scale(.85)}to{opacity:1;transform:none}}
-.card.cover{position:absolute;left:13px;top:9px;transform:rotate(6deg);border:1.5px solid #cdb9ff;
-  animation:cover .25s ease;z-index:2}
+.attackpair{position:relative;width:52px;height:72px}
+.attackpair.fresh{animation:deal var(--card-anim) cubic-bezier(.22,.8,.32,1)}
+@keyframes deal{from{opacity:0;transform:translateY(-22px) scale(.86)}to{opacity:1;transform:none}}
+.card.cover{position:absolute;left:13px;top:9px;transform:rotate(6deg);border:1.5px solid #cdb9ff;z-index:2}
+.card.cover.fresh{animation:cover var(--card-anim) cubic-bezier(.22,.8,.32,1)}
 @keyframes cover{from{opacity:0;transform:translateY(-18px) rotate(16deg)}to{opacity:1;transform:rotate(6deg)}}
 
 /* соперники вокруг стола */
@@ -173,7 +180,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   font-size:26px;border:2.5px solid #46536f;background:#232c44;box-shadow:0 6px 16px #000a}
 .seat.active .avatar{border-color:var(--cyan)}
 .ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;
-  border-top-color:var(--cyan);border-right-color:#4ce3c155;animation:spin 1.15s linear infinite}
+  border-top-color:var(--cyan);border-right-color:#4ce3c155;animation:spin 1.7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .badge{position:absolute;top:-4px;right:-9px;z-index:2;min-width:22px;height:22px;padding:0 5px;border-radius:999px;
   background:linear-gradient(180deg,#b07dff,var(--purple2));border:2px solid #141a2a;
@@ -210,7 +217,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 #hand .card{width:clamp(50px,15.5vw,68px);height:clamp(72px,22vw,96px);flex:0 1 auto;min-width:36px;
   cursor:pointer;touch-action:pan-y;transform-origin:50% 130%;
   transform:rotate(var(--rot,0deg)) translateY(var(--lift,0px));
-  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+  transition:transform var(--card-anim) ease,box-shadow var(--card-anim) ease,filter var(--card-anim) ease}
 #hand .card .corner .r{font-size:17px}
 #hand .card .corner .s{font-size:14px}
 #hand .card .pip{font-size:32px}
@@ -218,7 +225,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 #hand .card.dim{filter:brightness(.72) saturate(.75)}
 #hand .card.selected{transform:rotate(var(--rot,0deg)) translateY(-22px) scale(1.06);z-index:5;
   box-shadow:0 0 0 2.5px var(--purple),0 16px 30px #000c,0 0 26px #995cff88}
-#hand .card.shake{animation:shake .32s ease}
+#hand .card.shake{animation:shake .42s ease}
 @keyframes shake{0%,100%{margin-bottom:0}25%{margin-bottom:5px}55%{margin-bottom:-3px}80%{margin-bottom:3px}}
 .footer{flex:none;text-align:center;color:#7d879c;font-size:11px;padding:1px 0 3px}
 
@@ -227,7 +234,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   padding:20px;background:#05070bd9;backdrop-filter:blur(3px)}
 .dialog{width:min(100%,370px);padding:28px 24px;text-align:center;border-radius:24px;
   background:linear-gradient(170deg,#2c2350,#151b2c);border:1.5px solid var(--purple);
-  box-shadow:0 24px 60px #000c,0 0 40px #995cff44;animation:pop2 .35s ease}
+  box-shadow:0 24px 60px #000c,0 0 40px #995cff44;animation:pop2 .46s ease}
 @keyframes pop2{from{opacity:0;transform:scale(.88) translateY(14px)}to{opacity:1;transform:none}}
 .dialog .trophy{font-size:58px;line-height:1}
 .dialog h2{margin:12px 0 6px;font-size:27px;font-weight:950}
@@ -252,17 +259,20 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   #banner{top:13%;font-size:13px;padding:6px 14px}
 }
 @media(max-height:820px){
-  .hero .fan{height:64px}
-  .hero .fan .mini{width:40px;height:57px;margin-left:-20px;font-size:15px}
-  h1{font-size:clamp(38px,11vw,56px)}
-  .tagline{margin-top:5px;font-size:13px}
-  .lobby{margin-top:12px}
-  .lobby h2{margin:12px 2px 7px}
-  .modecard{min-height:86px;padding:12px}
-  .modecard .ic{font-size:21px}.modecard .t{margin-top:5px;font-size:16px}
-  .countbtn{height:46px}
-  .playbtn{margin-top:16px;padding:14px}
-  .hint{margin-top:10px}
+  .hero .fan{height:50px}
+  .hero .fan .mini{width:36px;height:52px;margin-left:-18px;font-size:14px}
+  h1{font-size:clamp(36px,10vw,50px)}
+  .tagline{margin-top:4px;font-size:12.5px}
+  .lobby{margin-top:8px}
+  .lobby h2{margin:9px 2px 6px}
+  .modecard{min-height:80px;padding:10px 12px}
+  .modecard .ic{font-size:19px}.modecard .t{margin-top:4px;font-size:15px}
+  .modecard .d{font-size:11.5px;line-height:1.35;margin-top:3px}
+  .countbtn,.speedbtn{height:41px}
+  .playrow{margin-top:13px}
+  .playbtn,.onlinebtn{padding:12px 7px}
+  .playbtn{font-size:15px}.onlinebtn{font-size:12.5px}
+  .hint{margin-top:8px;font-size:11px;line-height:1.45}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -307,7 +317,16 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
       <button class="countbtn" data-count="5">5</button>
       <button class="countbtn" data-count="6">6</button>
     </div>
-    <button class="playbtn" id="start">▶ &nbsp;ИГРАТЬ</button>
+    <h2>СКОРОСТЬ ИГРЫ</h2>
+    <div class="speeds" id="speeds">
+      <button class="speedbtn sel" data-speed="calm">Спокойная</button>
+      <button class="speedbtn" data-speed="normal">Обычная</button>
+      <button class="speedbtn" data-speed="fast">Быстрая</button>
+    </div>
+    <div class="playrow">
+      <button class="playbtn" id="start">▶ ИГРАТЬ С БОТАМИ</button>
+      <button class="onlinebtn" disabled aria-disabled="true" title="Онлайн-режим появится позже">🌐 ОНЛАЙН — СКОРО</button>
+    </div>
     <div class="hint">Коснись карты, чтобы выбрать, ещё раз — чтобы сходить.<br>Или просто свайпни карту вверх.</div>
   </div>
 </section>
@@ -376,34 +395,66 @@ const SEATS={
  5:[[13,44],[28,10],[72,10],[87,44]],
  6:[[13,44],[24,10],[50,8],[76,10],[87,44]]
 };
-let state=null,selected=null,botTimer=null,flashTimer=null,busy=false;
-let chosenMode='throw',chosenCount=3,lastBanner='';
+/* Темп задаётся отдельно от правил: спокойный режим включён по умолчанию. */
+const SPEEDS={
+  calm:{think:[1400,1800],afterCard:1050,roundEnd:1750,flash:2200,cardAnim:480,bannerAnim:460},
+  normal:{think:[950,1250],afterCard:700,roundEnd:1200,flash:1700,cardAnim:420,bannerAnim:400},
+  fast:{think:[600,800],afterCard:380,roundEnd:700,flash:1200,cardAnim:350,bannerAnim:350}
+};
+let state=null,selected=null,botTimer=null,paceTimer=null,flashTimer=null,inputLocked=false;
+let chosenMode='throw',chosenCount=3,chosenSpeed='calm',lastBanner='',freshCardId=null,gameSeq=0;
 
+function pace(){return SPEEDS[state?state.speed:chosenSpeed]||SPEEDS.calm}
+function thinkDelay(){const range=pace().think;return Math.round(range[0]+Math.random()*(range[1]-range[0]))}
+function setSpeedVisual(speed){
+  const profile=SPEEDS[speed]||SPEEDS.calm;
+  document.documentElement.style.setProperty('--card-anim',profile.cardAnim+'ms');
+  document.documentElement.style.setProperty('--banner-anim',profile.bannerAnim+'ms');
+}
+function clearTimers(){
+  clearTimeout(botTimer);clearTimeout(paceTimer);clearTimeout(flashTimer);
+  botTimer=null;paceTimer=null;flashTimer=null;
+}
+
+/* ---------- игровое ядро: состояние и правила без отрисовки ---------- */
 function makeDeck(){const deck=[];for(const suit of suits)for(const rank of ranks)deck.push({suit,rank,id:rank+suit});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}return deck}
 function next(i){let n=(i+1)%state.players.length,attempts=0;while(state.players[n].hand.length===0&&state.deck.length===0&&attempts<state.players.length){n=(n+1)%state.players.length;attempts++}return n}
 function isTrump(c){return c.suit===state.trump}
 function value(c){return values[c.rank]}
-function sortHand(hand){hand.sort((a,b)=>{if(isTrump(a)!==isTrump(b))return isTrump(a)?1:-1;if(a.suit!==b.suit)return suits.indexOf(a.suit)-suits.indexOf(b.suit);return value(a)-value(b)})}
+function sortHand(hand,trumpSuit){
+  const trump=trumpSuit||state.trump;
+  hand.sort((a,b)=>{
+    const aTrump=a.suit===trump,bTrump=b.suit===trump;
+    if(aTrump!==bTrump)return aTrump?1:-1;
+    if(a.suit!==b.suit)return suits.indexOf(a.suit)-suits.indexOf(b.suit);
+    return value(a)-value(b);
+  });
+}
 function beats(attack,defense){if(attack.suit===defense.suit)return value(defense)>value(attack);return isTrump(defense)&&!isTrump(attack)}
 function activeIndex(){return (state.phase==='attack'||state.phase==='throw')?state.attacker:state.defender}
 
-function startGame(){
-  clearTimeout(botTimer);clearTimeout(flashTimer);busy=false;selected=null;lastBanner='';
-  const count=chosenCount,mode=chosenMode,deck=makeDeck();
+function createInitialState(options){
+  const count=options.count,deck=makeDeck();
   const players=Array.from({length:count},(_,i)=>({
-    name:i===0?'Вы':BOT_NAMES[i-1],face:i===0?'😎':BOT_FACES[i-1],
-    color:i===0?'linear-gradient(160deg,#b07dff,#6d3bd1)':BOT_COLORS[i-1],
-    hand:[],human:i===0}));
+    id:i,name:i===0?'Вы':BOT_NAMES[i-1],hand:[],human:i===0
+  }));
   for(let n=0;n<6;n++)for(let i=0;i<count;i++)players[i].hand.push(deck.pop());
   /* При 6 игроках колода раздаётся полностью: козырь определяет последняя розданная карта. */
   const trumpCard=deck.length?deck[deck.length-1]:players[count-1].hand[players[count-1].hand.length-1];
   const trump=trumpCard.suit;
   let first=0,lowest=99;
   players.forEach((p,i)=>p.hand.forEach(c=>{if(c.suit===trump&&values[c.rank]<lowest){lowest=values[c.rank];first=i}}));
-  state={mode,players,deck,trump,trumpCard,attacker:first,defender:(first+1)%count,
-    table:[],phase:'attack',roundLimit:6,discard:0,flash:'',
-    message:'Первый ход — у игрока с младшим козырем.',finished:false};
-  players.forEach(p=>sortHand(p.hand));
+  players.forEach(p=>sortHand(p.hand,trump));
+  return {mode:options.mode,speed:options.speed,players,deck,trump,trumpCard,
+    attacker:first,defender:(first+1)%count,table:[],phase:'attack',roundLimit:6,
+    discard:0,flash:'',message:'Первый ход — у игрока с младшим козырем.',
+    resolving:false,pendingDefended:null,finished:false,result:null};
+}
+
+function startGame(){
+  gameSeq++;clearTimers();inputLocked=false;selected=null;freshCardId=null;lastBanner='';
+  state=createInitialState({mode:chosenMode,count:chosenCount,speed:chosenSpeed});
+  setSpeedVisual(state.speed);
   $('setup').style.display='none';$('game').style.display='flex';
   $('overlay').style.display='none';$('restartTop').style.display='inline-flex';
   render();if(state.attacker!==0)scheduleBot();
@@ -422,68 +473,52 @@ function canTransfer(card,player){
   const target=next(player);
   return target!==player&&state.players[target].hand.length>=state.table.length+1;
 }
-function flash(text){state.flash=text;clearTimeout(flashTimer);
-  flashTimer=setTimeout(()=>{if(state){state.flash='';render()}},1250)}
-function attack(card,player){
-  if(state.finished||state.phase!=='attack'||state.attacker!==player)return false;
+function flash(text,duration){
+  state.flash=text;clearTimeout(flashTimer);
+  const seq=gameSeq;
+  flashTimer=setTimeout(()=>{
+    flashTimer=null;
+    if(seq===gameSeq&&state){state.flash='';render()}
+  },duration||pace().flash);
+}
+function removeFromHand(card,player){
   const hand=state.players[player].hand,index=hand.findIndex(c=>c.id===card.id);
-  if(index<0||!canAdd(card))return false;
-  hand.splice(index,1);state.table.push({attack:card,defense:null});state.phase='defend';
+  if(index<0)return false;
+  hand.splice(index,1);return true;
+}
+function applyAttack(card,player){
+  if(state.finished||state.resolving||state.phase!=='attack'||state.attacker!==player)return false;
+  if(!canAdd(card)||!removeFromHand(card,player))return false;
+  state.table.push({attack:card,defense:null});state.phase='defend';
   state.message=state.players[player].name+' ходит: '+card.rank+card.suit;
-  selected=null;render();if(state.defender!==0)scheduleBot();return true;
+  return true;
 }
-function defend(card,player){
-  if(state.finished||state.phase!=='defend'||state.defender!==player)return false;
+function applyDefend(card,player){
+  if(state.finished||state.resolving||state.phase!=='defend'||state.defender!==player)return false;
   const pair=state.table.find(p=>!p.defense);
-  if(!pair||!beats(pair.attack,card))return false;
-  const hand=state.players[player].hand,index=hand.findIndex(c=>c.id===card.id);
-  if(index<0)return false;
-  hand.splice(index,1);pair.defense=card;selected=null;
+  if(!pair||!beats(pair.attack,card)||!removeFromHand(card,player))return false;
+  pair.defense=card;
   state.message=state.players[player].name+' отбивает: '+card.rank+card.suit;
-  if(state.table.every(p=>p.defense)){state.phase='throw';
-    state.message='Все карты отбиты. Можно подкинуть или нажать «Бито».'}
-  render();if(state.phase==='throw'&&state.attacker!==0)scheduleBot();return true;
+  if(state.table.every(p=>p.defense)){
+    state.phase='throw';
+    state.message='Все карты отбиты. Можно подкинуть или нажать «Бито».';
+  }
+  return true;
 }
-function takeCards(player){
-  if(state.finished||state.defender!==player||state.phase!=='defend')return;
-  const hand=state.players[player].hand;
-  state.table.forEach(p=>{hand.push(p.attack);if(p.defense)hand.push(p.defense)});
-  sortHand(hand);
-  flash(player===0?'Вы взяли карты':state.players[player].name+' берёт карты');
-  finishRound(false);
-}
-function beatRound(){
-  if(state.finished||state.phase!=='throw'||state.table.length===0||state.table.some(p=>!p.defense))return;
-  state.discard+=state.table.length*2;flash('Бито! ✓');finishRound(true);
-}
-function throwCard(card,player){
-  if(state.finished||state.phase!=='throw'||player!==state.attacker||!canAdd(card))return false;
-  const hand=state.players[player].hand,index=hand.findIndex(c=>c.id===card.id);
-  if(index<0)return false;
-  hand.splice(index,1);state.table.push({attack:card,defense:null});state.phase='defend';
+function applyThrow(card,player){
+  if(state.finished||state.resolving||state.phase!=='throw'||player!==state.attacker)return false;
+  if(!canAdd(card)||!removeFromHand(card,player))return false;
+  state.table.push({attack:card,defense:null});state.phase='defend';
   state.message=state.players[player].name+' подкидывает: '+card.rank+card.suit;
-  selected=null;render();if(state.defender!==0)scheduleBot();return true;
+  return true;
 }
-function transferCard(card,player){
-  if(!canTransfer(card,player))return false;
-  const target=next(player),hand=state.players[player].hand;
-  const index=hand.findIndex(c=>c.id===card.id);
-  if(index<0)return false;
-  hand.splice(index,1);state.table.push({attack:card,defense:null});state.defender=target;
+function applyTransfer(card,player){
+  if(state.finished||state.resolving||!canTransfer(card,player))return false;
+  const target=next(player);
+  if(!removeFromHand(card,player))return false;
+  state.table.push({attack:card,defense:null});state.defender=target;
   state.message=state.players[player].name+' переводит на игрока '+state.players[target].name;
-  flash('Перевод! ↪');selected=null;render();
-  if(target!==0)scheduleBot();return true;
-}
-function finishRound(defended){
-  const oldAttacker=state.attacker,oldDefender=state.defender;
-  state.table=[];state.phase='attack';selected=null;
-  drawCards(oldAttacker);checkWinner();
-  if(state.finished){render();return}
-  state.attacker=defended?oldDefender:next(oldDefender);
-  if(state.players[state.attacker].hand.length===0)state.attacker=next(state.attacker);
-  state.defender=next(state.attacker);
-  state.message=defended?'Отбились! Карты ушли в отбой.':'Защитник забрал карты и пропускает ход.';
-  render();if(state.attacker!==0)scheduleBot();
+  return true;
 }
 function drawCards(attacker){
   let player=attacker;
@@ -493,18 +528,91 @@ function drawCards(attacker){
     sortHand(hand);player=(player+1)%state.players.length;
   }
 }
-function checkWinner(){
+function updateFinished(){
   if(state.deck.length>0)return;
   const remaining=state.players.filter(p=>p.hand.length>0);
   if(remaining.length<=1){
-    state.finished=true;const loser=remaining[0];
-    $('resultIcon').textContent=!loser?'🤝':(loser.human?'🃏':'🏆');
-    $('resultTitle').textContent=!loser?'Ничья!':(loser.human?'Вы — дурак!':loser.name+' — дурак!');
-    $('resultText').textContent=!loser?'Все игроки избавились от карт одновременно.':
-      (loser.human?'У вас остались карты, остальные вышли из игры. Поздравляем победителей!':
-       'У игрока '+loser.name+' остались карты. Вы вышли из игры — победа!');
-    $('overlay').style.display='flex';
+    const loser=remaining[0]||null;
+    state.finished=true;
+    state.result=loser?{draw:false,loserName:loser.name,loserHuman:loser.human}:{draw:true};
   }
+}
+function resolveRound(defended){
+  const oldAttacker=state.attacker,oldDefender=state.defender;
+  if(defended){
+    state.discard+=state.table.length*2;
+  }else{
+    const hand=state.players[oldDefender].hand;
+    state.table.forEach(pair=>{hand.push(pair.attack);if(pair.defense)hand.push(pair.defense)});
+    sortHand(hand);
+  }
+  state.table=[];state.phase='attack';state.resolving=false;state.pendingDefended=null;state.flash='';
+  drawCards(oldAttacker);updateFinished();
+  if(state.finished)return;
+  state.attacker=defended?oldDefender:next(oldDefender);
+  if(state.players[state.attacker].hand.length===0)state.attacker=next(state.attacker);
+  state.defender=next(state.attacker);
+  state.message=defended?'Отбились! Карты ушли в отбой.':'Защитник забрал карты и пропускает ход.';
+}
+
+/* ---------- контроллер темпа: действия идут строго по одному ---------- */
+function queueNextTurn(){
+  inputLocked=true;render();
+  const needsBot=!state.finished&&activeIndex()!==0,seq=gameSeq;
+  clearTimeout(paceTimer);
+  paceTimer=setTimeout(()=>{
+    paceTimer=null;
+    if(seq!==gameSeq||!state)return;
+    inputLocked=false;
+    if(state.finished){render();return}
+    if(needsBot)scheduleBot();
+    else{state.flash='';render()}
+  },pace().afterCard);
+}
+function finishRound(defended){
+  resolveRound(defended);
+  inputLocked=false;selected=null;freshCardId=null;render();
+  if(!state.finished&&state.attacker!==0)scheduleBot();
+}
+function requestRoundEnd(defended,player){
+  if(state.finished||state.resolving)return false;
+  if(defended){
+    if(state.phase!=='throw'||state.attacker!==player||state.table.length===0||
+       state.table.some(pair=>!pair.defense))return false;
+  }else if(state.phase!=='defend'||state.defender!==player)return false;
+
+  state.resolving=true;state.pendingDefended=defended;selected=null;inputLocked=true;
+  flash(defended?'Бито! ✓':(player===0?'Вы берёте карты':state.players[player].name+' берёт карты'),
+        pace().roundEnd);
+  state.message=defended?'Карты уходят в отбой…':'Карты со стола перейдут в руку…';
+  render();
+  const seq=gameSeq;
+  clearTimeout(paceTimer);
+  paceTimer=setTimeout(()=>{
+    paceTimer=null;
+    if(seq!==gameSeq||!state||!state.resolving)return;
+    finishRound(defended);
+  },pace().roundEnd);
+  return true;
+}
+/* Единая точка входа для действий человека и ботов. Позже сюда же можно
+   подключить события от сервера с комнатами, не меняя правила и отрисовку. */
+function dispatchAction(action){
+  if(!state||state.finished||state.resolving||inputLocked)return false;
+  if(action.type==='take')return requestRoundEnd(false,action.player);
+  if(action.type==='beat')return requestRoundEnd(true,action.player);
+  const card=state.players[action.player].hand.find(c=>c.id===action.cardId);
+  if(!card)return false;
+  let ok=false;
+  if(action.type==='attack')ok=applyAttack(card,action.player);
+  else if(action.type==='defend')ok=applyDefend(card,action.player);
+  else if(action.type==='throw')ok=applyThrow(card,action.player);
+  else if(action.type==='transfer')ok=applyTransfer(card,action.player);
+  if(!ok)return false;
+  selected=null;freshCardId=card.id;
+  if(action.type==='transfer')flash('Перевод! ↪');
+  queueNextTurn();
+  return true;
 }
 
 /* ---------- отрисовка ---------- */
@@ -527,7 +635,7 @@ function bannerText(){
   return state.attacker===0?'Подкиньте или «Бито»':a+' решает: подкинуть?';
 }
 function canPlay(card){
-  if(state.finished)return false;
+  if(state.finished||state.resolving||inputLocked)return false;
   if((state.phase==='attack'||state.phase==='throw')&&state.attacker===0)return canAdd(card);
   if(state.phase==='defend'&&state.defender===0){
     const pair=state.table.find(p=>!p.defense);
@@ -535,13 +643,25 @@ function canPlay(card){
   }
   return false;
 }
-function myTurn(){return !state.finished&&activeIndex()===0}
+function isHumanTurn(){return !state.finished&&!state.resolving&&activeIndex()===0}
+function canInteract(){return isHumanTurn()&&!inputLocked}
 
 function render(){
   if(!state)return;
   $('roundLabel').textContent=state.mode==='throw'?'ПОДКИДНОЙ':'ПЕРЕВОДНОЙ';
   $('deckLabel').textContent=state.deck.length;
   $('trumpLabel').textContent=state.trump;
+  if(state.finished&&state.result){
+    const result=state.result;
+    $('resultIcon').textContent=result.draw?'🤝':(result.loserHuman?'🃏':'🏆');
+    $('resultTitle').textContent=result.draw?'Ничья!':(result.loserHuman?'Вы — дурак!':result.loserName+' — дурак!');
+    $('resultText').textContent=result.draw?'Все игроки избавились от карт одновременно.':
+      (result.loserHuman?'У вас остались карты, остальные вышли из игры. Поздравляем победителей!':
+       'У игрока '+result.loserName+' остались карты. Вы вышли из игры — победа!');
+    $('overlay').style.display='flex';
+  }else{
+    $('overlay').style.display='none';
+  }
 
   /* колода и козырь слева */
   const dz=$('deckZone');
@@ -574,7 +694,7 @@ function render(){
     const role=p.hand.length===0?'ВЫШЕЛ':(i===state.attacker?'⚔ ХОДИТ':(i===state.defender?'🛡 ОТБИВАЕТСЯ':''));
     el.innerHTML='<div class="fanbacks">'+fan+'</div>'+
       '<div class="avatarwrap">'+(act===i&&!state.finished?'<div class="ring"></div>':'')+
-      '<div class="avatar" style="background:'+p.color+'">'+p.face+'</div>'+
+      '<div class="avatar" style="background:'+BOT_COLORS[i-1]+'">'+BOT_FACES[i-1]+'</div>'+
       '<div class="badge">'+p.hand.length+'</div></div>'+
       '<span class="name">'+p.name+'</span>'+
       (role?'<span class="role">'+role+'</span>':'');
@@ -584,29 +704,35 @@ function render(){
   /* карты на столе */
   const tc=$('tablecards');tc.innerHTML='';
   state.table.forEach(pair=>{
-    const wrap=document.createElement('div');wrap.className='attackpair';
+    const wrap=document.createElement('div');
+    wrap.className='attackpair'+(pair.attack.id===freshCardId?' fresh':'');
     wrap.appendChild(renderCard(pair.attack));
-    if(pair.defense){const cover=renderCard(pair.defense);cover.classList.add('cover');wrap.appendChild(cover)}
+    if(pair.defense){
+      const cover=renderCard(pair.defense);
+      cover.classList.add('cover');
+      if(pair.defense.id===freshCardId)cover.classList.add('fresh');
+      wrap.appendChild(cover);
+    }
     tc.appendChild(wrap);
   });
 
   /* баннер и сообщение */
   const bt=bannerText(),banner=$('banner');
   banner.textContent=bt;
-  banner.className=myTurn()||state.flash?'mine':'';
+  banner.className=isHumanTurn()||state.flash?'mine':'';
   if(bt!==lastBanner){lastBanner=bt;banner.classList.remove('pop');void banner.offsetWidth;banner.classList.add('pop')}
-  $('message').textContent=state.table.length===0&&state.phase==='attack'?state.message:state.message;
+  $('message').textContent=state.message;
 
   /* свой аватар */
   const me=$('me'),human=state.players[0];
-  me.className=myTurn()?'active':'';
-  me.innerHTML='<div class="avatarwrap">'+(myTurn()?'<div class="ring"></div>':'')+
-    '<div class="avatar" style="background:'+human.color+'">'+human.face+'</div>'+
+  me.className=isHumanTurn()?'active':'';
+  me.innerHTML='<div class="avatarwrap">'+(isHumanTurn()?'<div class="ring"></div>':'')+
+    '<div class="avatar" style="background:linear-gradient(160deg,#b07dff,#6d3bd1)">😎</div>'+
     '<div class="badge">'+human.hand.length+'</div></div><span class="name">Вы</span>';
 
   /* рука веером */
   const handEl=$('hand');handEl.innerHTML='';
-  const hand=human.hand,n=hand.length,turn=myTurn();
+  const hand=human.hand,n=hand.length,turn=canInteract();
   const overlap=n<=6?17:n<=9?23:n<=12?31:37;
   hand.forEach((card,i)=>{
     const el=renderCard(card);
@@ -630,24 +756,30 @@ function render(){
   });
 
   /* кнопки действий */
-  $('take').disabled=state.defender!==0||state.phase!=='defend'||state.finished;
-  $('beat').disabled=state.attacker!==0||state.phase!=='throw'||state.table.length===0||
-    state.table.some(p=>!p.defense)||state.finished;
+  const interact=canInteract();
+  $('take').disabled=!interact||state.defender!==0||state.phase!=='defend';
+  $('beat').disabled=!interact||state.attacker!==0||state.phase!=='throw'||state.table.length===0||
+    state.table.some(p=>!p.defense);
   const tr=$('transfer');
   tr.style.display=state.mode==='transfer'?'':'none';
-  tr.disabled=state.defender!==0||state.phase!=='defend'||state.finished||
+  tr.disabled=!interact||state.defender!==0||state.phase!=='defend'||
     !hand.some(c=>canTransfer(c,0));
+
+  /* Анимация новой карты проигрывается один раз, а не при каждой отрисовке. */
+  freshCardId=null;
 }
 function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 
 function playCard(card){
-  if(!state||state.finished||busy)return false;
-  if(state.phase==='attack'&&state.attacker===0)return attack(card,0);
+  if(!state||state.finished||state.resolving||inputLocked)return false;
+  if(state.phase==='attack'&&state.attacker===0)
+    return dispatchAction({type:'attack',player:0,cardId:card.id});
   if(state.phase==='defend'&&state.defender===0){
-    if(defend(card,0))return true;          /* сначала отбиться, если можно */
-    return transferCard(card,0);            /* иначе — перевод той же картой */
+    if(dispatchAction({type:'defend',player:0,cardId:card.id}))return true;
+    return dispatchAction({type:'transfer',player:0,cardId:card.id});
   }
-  if(state.phase==='throw'&&state.attacker===0)return throwCard(card,0);
+  if(state.phase==='throw'&&state.attacker===0)
+    return dispatchAction({type:'throw',player:0,cardId:card.id});
   return false;
 }
 
@@ -664,30 +796,48 @@ function botChooseDefense(player){
   possible.sort((a,b)=>isTrump(a)!==isTrump(b)?(isTrump(a)?1:-1):value(a)-value(b));
   return possible[0]||null;
 }
+/* Бот только выбирает следующее действие; применяет его общий dispatchAction. */
+function chooseBotAction(){
+  if(state.phase==='attack'&&state.attacker!==0){
+    const player=state.attacker,card=botChooseAttack(player);
+    return card?{type:'attack',player,cardId:card.id}:{type:'pass',player};
+  }
+  if(state.phase==='defend'&&state.defender!==0){
+    const player=state.defender;
+    const transfer=state.players[player].hand.find(c=>canTransfer(c,player));
+    if(transfer&&Math.random()<0.75)return {type:'transfer',player,cardId:transfer.id};
+    const card=botChooseDefense(player);
+    return card?{type:'defend',player,cardId:card.id}:{type:'take',player};
+  }
+  if(state.phase==='throw'&&state.attacker!==0){
+    const player=state.attacker,card=botChooseAttack(player);
+    return card&&Math.random()<0.85
+      ?{type:'throw',player,cardId:card.id}
+      :{type:'beat',player};
+  }
+  return null;
+}
+function performBotAction(){
+  const action=chooseBotAction();
+  if(!action)return;
+  if(action.type==='pass'){
+    state.attacker=next(action.player);state.defender=next(state.attacker);
+    state.message='Ход переходит к игроку '+state.players[state.attacker].name;
+    queueNextTurn();return;
+  }
+  dispatchAction(action);
+}
 function scheduleBot(){
+  if(!state||state.finished||state.resolving||activeIndex()===0)return;
   clearTimeout(botTimer);
-  if(!state||state.finished||busy)return;
-  busy=true;
+  inputLocked=true;render();
+  const seq=gameSeq;
   botTimer=setTimeout(()=>{
-    busy=false;
-    if(!state||state.finished)return;
-    if(state.phase==='attack'&&state.attacker!==0){
-      const player=state.attacker,card=botChooseAttack(player);
-      if(card)attack(card,player);
-      else{state.attacker=next(player);state.defender=next(state.attacker);
-        state.message='Ход переходит к игроку '+state.players[state.attacker].name;
-        render();if(state.attacker!==0)scheduleBot()}
-    }else if(state.phase==='defend'&&state.defender!==0){
-      const player=state.defender;
-      const transfer=state.players[player].hand.find(c=>canTransfer(c,player));
-      if(transfer&&Math.random()<0.75)transferCard(transfer,player);
-      else{const card=botChooseDefense(player);
-        if(card)defend(card,player);else takeCards(player)}
-    }else if(state.phase==='throw'&&state.attacker!==0){
-      const player=state.attacker,card=botChooseAttack(player);
-      if(card&&Math.random()<0.85)throwCard(card,player);else beatRound();
-    }
-  },780);
+    botTimer=null;
+    if(seq!==gameSeq||!state||state.finished||state.resolving)return;
+    inputLocked=false;
+    performBotAction();
+  },thinkDelay());
 }
 
 /* ---------- лобби и кнопки ---------- */
@@ -703,21 +853,29 @@ document.querySelectorAll('.countbtn').forEach(btn=>{
     document.querySelectorAll('.countbtn').forEach(b=>b.classList.toggle('sel',b===btn));
   });
 });
+document.querySelectorAll('.speedbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    chosenSpeed=btn.dataset.speed;
+    setSpeedVisual(chosenSpeed);
+    document.querySelectorAll('.speedbtn').forEach(b=>b.classList.toggle('sel',b===btn));
+  });
+});
 function toLobby(){
-  clearTimeout(botTimer);clearTimeout(flashTimer);state=null;busy=false;selected=null;
+  gameSeq++;clearTimers();state=null;inputLocked=false;selected=null;freshCardId=null;
+  setSpeedVisual(chosenSpeed);
   $('game').style.display='none';$('setup').style.display='flex';
   $('overlay').style.display='none';$('restartTop').style.display='none';
 }
+setSpeedVisual(chosenSpeed);
 $('start').addEventListener('click',startGame);
 $('restartTop').addEventListener('click',toLobby);
 $('toLobby').addEventListener('click',toLobby);
 $('newGame').addEventListener('click',startGame);
-$('take').addEventListener('click',()=>takeCards(0));
-$('beat').addEventListener('click',beatRound);
+$('take').addEventListener('click',()=>dispatchAction({type:'take',player:0}));
+$('beat').addEventListener('click',()=>dispatchAction({type:'beat',player:0}));
 $('transfer').addEventListener('click',()=>{
   if(!selected||!state)return;
-  const card=state.players[0].hand.find(c=>c.id===selected);
-  if(card)transferCard(card,0);
+  dispatchAction({type:'transfer',player:0,cardId:selected});
 });
 })();
 </script>
