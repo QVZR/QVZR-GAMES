@@ -4,278 +4,356 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b12">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
 <title>QVZR GAMES — Дурак</title>
 <style>
-:root {
-  --bg:#090b12;
-  --panel:#171d2a;
-  --purple:#995cff;
-  --cyan:#4ce3c1;
-  --green:#145b43;
-  --text:#f4f6fb;
-  --muted:#aab3c2;
+:root{
+  --bg:#090b12; --panel:#171d2a; --panel2:#1f2740;
+  --purple:#995cff; --purple2:#6d3bd1; --cyan:#4ce3c1;
+  --text:#f4f6fb; --muted:#a7b0c4; --red:#ff5470; --gold:#ffc94d;
 }
-* {box-sizing:border-box}
-html,body {
-  margin:0;width:100%;height:100%;
-  overflow:hidden;background:var(--bg);
-  color:var(--text);
-  font-family:system-ui,-apple-system,sans-serif;
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer;color:#fff;border:0;background:none}
+#app{width:min(100%,1020px);height:100dvh;margin:0 auto;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%,#3a2a6e 0%,#282044 38%,transparent 70%),
+    radial-gradient(ellipse 70% 45% at 50% 115%,#1d2b52 0%,transparent 65%),
+    linear-gradient(180deg,#111522,#090b12 60%)}
+
+/* ---------- верхняя панель ---------- */
+header{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:950;letter-spacing:2.5px;font-size:16px}
+.brand span{color:var(--purple)}
+.brand .suit{color:var(--cyan);letter-spacing:0;margin-right:6px}
+.topbtn{display:none;align-items:center;gap:6px;background:#202839;border:1px solid #3c4960;
+  border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;min-height:36px}
+.topbtn:active{transform:scale(.96)}
+
+/* ---------- лобби ---------- */
+#setup{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;padding:6px 4px 14px;scrollbar-width:none}
+#setup::-webkit-scrollbar{display:none}
+.hero{position:relative;text-align:center;margin:auto 0 6px}
+.hero .fan{position:relative;height:96px;width:210px;margin:0 auto 2px}
+.hero .fan .mini{position:absolute;left:50%;top:8px;width:46px;height:66px;margin-left:-23px;border-radius:7px;
+  background:linear-gradient(160deg,#fff,#e8eaf2);color:#171923;font-weight:950;font-size:17px;
+  display:flex;align-items:flex-start;padding:5px 7px;box-shadow:0 10px 22px #000a;border:1px solid #cfd4e2;
+  transform-origin:50% 120%}
+.hero .fan .mini.red{color:#d62945}
+.hero .fan .mini:nth-child(1){transform:rotate(-24deg) translateY(8px)}
+.hero .fan .mini:nth-child(2){transform:rotate(-12deg)}
+.hero .fan .mini:nth-child(3){transform:rotate(0deg) translateY(-4px);z-index:2}
+.hero .fan .mini:nth-child(4){transform:rotate(12deg)}
+.hero .fan .mini:nth-child(5){transform:rotate(24deg) translateY(8px)}
+h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;line-height:1;
+  background:linear-gradient(180deg,#fff 30%,#c9b3ff 75%,var(--purple));-webkit-background-clip:text;
+  background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px #995cff55)}
+.tagline{color:var(--muted);font-size:14px;margin-top:8px}
+.tagline b{color:var(--cyan)}
+.lobby{width:min(100%,520px);margin:20px 0 auto}
+.lobby h2{font-size:12px;letter-spacing:2px;color:var(--muted);margin:18px 2px 9px;font-weight:850}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modecard{position:relative;text-align:left;padding:15px 14px 13px;border-radius:18px;min-height:104px;
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;
+  transition:border-color .15s,transform .15s,box-shadow .15s}
+.modecard:active{transform:scale(.98)}
+.modecard .ic{font-size:26px;line-height:1}
+.modecard .t{font-size:17px;font-weight:900;margin-top:8px}
+.modecard .d{font-size:12px;color:var(--muted);line-height:1.45;margin-top:4px}
+.modecard .check{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;
+  border:2px solid #46536f;color:transparent;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:950}
+.modecard.sel{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple),0 10px 28px #995cff33;
+  background:linear-gradient(165deg,#2c2350,#181d33)}
+.modecard.sel .check{background:var(--purple);border-color:var(--purple);color:#fff}
+.counts{display:flex;gap:9px}
+.countbtn{flex:1;height:52px;border-radius:15px;font-size:18px;font-weight:900;
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;transition:all .15s}
+.countbtn:active{transform:scale(.95)}
+.countbtn.sel{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 22px #4ce3c12e;
+  background:linear-gradient(165deg,#173a3c,#14202e)}
+.playbtn{width:100%;margin-top:24px;padding:17px;border-radius:17px;font-size:20px;font-weight:950;
+  letter-spacing:2px;color:#0b2b22;background:linear-gradient(180deg,#7df0d2,var(--cyan) 55%,#2bb894);
+  box-shadow:0 6px 0 #177a5f,0 16px 34px #4ce3c144;transition:transform .1s,box-shadow .1s}
+.playbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #177a5f,0 8px 18px #4ce3c144}
+.hint{text-align:center;color:#7d879c;font-size:12px;margin-top:14px;line-height:1.6}
+
+/* ---------- игра ---------- */
+#game{display:none;flex:1;min-height:0;flex-direction:column;gap:6px}
+.status{display:flex;justify-content:center;gap:7px;flex:none;flex-wrap:wrap}
+.pill{background:#1a2133cc;border:1px solid #35425e;border-radius:999px;padding:5px 12px;
+  font-size:12px;font-weight:800;color:var(--muted)}
+.pill b{color:#fff}
+.pill.trump b{color:var(--gold);font-size:14px}
+
+#stage{position:relative;flex:1;min-height:0}
+/* стол — в палитре QVZR: тёмно-синий / тёмно-фиолетовый */
+#table{position:absolute;inset:56px 2px 6px;border-radius:50%/44%;
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 46%,#3b2c72 0%,#282044 42%,#181d33 72%,#111522 100%);
+  border:9px solid #241b45;
+  box-shadow:
+    inset 0 0 0 2px #995cff66,
+    inset 0 0 60px #090b12cc,
+    inset 0 18px 44px #995cff26,
+    0 18px 44px #000c,
+    0 0 42px #995cff2e}
+#table::before{content:"";position:absolute;inset:12px;border-radius:50%/44%;
+  border:1.5px solid #4ce3c12e;pointer-events:none}
+#table::after{content:"QVZR";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:clamp(30px,9vw,54px);font-weight:950;letter-spacing:10px;color:#ffffff09;pointer-events:none}
+
+#banner{position:absolute;left:50%;top:17%;transform:translate(-50%,-50%);z-index:6;max-width:82%;
+  padding:8px 18px;border-radius:999px;text-align:center;font-size:15px;font-weight:950;letter-spacing:.4px;
+  color:#fff;background:linear-gradient(180deg,#3a2a6eee,#241b45ee);border:1.5px solid var(--purple);
+  box-shadow:0 8px 24px #000a,0 0 20px #995cff55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#banner.mine{border-color:var(--cyan);box-shadow:0 8px 24px #000a,0 0 22px #4ce3c166}
+#banner.pop{animation:pop .3s ease}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.8)}60%{transform:translate(-50%,-50%) scale(1.07)}100%{transform:translate(-50%,-50%) scale(1)}}
+#message{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:6;width:86%;
+  text-align:center;font-size:12px;font-weight:700;color:#cfd7ea;text-shadow:0 2px 8px #000}
+
+/* колода слева, отбой справа */
+.zone{position:absolute;top:69%;transform:translateY(-50%);z-index:4;width:60px;text-align:center}
+.zone.left{left:6%}
+.zone.right{right:6%}
+.zone .zlabel{font-size:10px;font-weight:850;letter-spacing:1px;color:#b9c3da;margin-top:5px;text-shadow:0 2px 6px #000}
+.deckstack{position:relative;width:46px;height:66px;margin:0 auto}
+.back{position:absolute;inset:0;border-radius:7px;border:2px solid #d5c9ff;
+  background:
+    repeating-linear-gradient(45deg,#2c2350 0 5px,#5537a0 5px 8px);
+  box-shadow:inset 0 0 0 3px #1b1438,2px 4px 10px #000a;
+  display:flex;align-items:center;justify-content:center;font-weight:950;font-size:15px;color:#fff;
+  text-shadow:0 2px 6px #000}
+.deckstack .back:nth-child(2){transform:translate(3px,-3px)}
+.deckstack .back:nth-child(3){transform:translate(6px,-6px)}
+.trumpunder{position:absolute;left:-16px;top:14px;width:44px;height:62px;transform:rotate(-90deg);z-index:-1}
+.deckempty{width:46px;height:66px;margin:0 auto;border-radius:7px;border:2px dashed #4a5878;
+  display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold)}
+.discardpile{position:relative;width:46px;height:66px;margin:0 auto;opacity:.28}
+.discardpile.full{opacity:1}
+.discardpile .back{border-color:#8d99b5;background:repeating-linear-gradient(45deg,#232a3f 0 5px,#3a4767 5px 8px)}
+.discardpile .back:nth-child(1){transform:rotate(-9deg)}
+.discardpile .back:nth-child(2){transform:rotate(7deg) translate(3px,-2px)}
+
+/* карты */
+.card{position:relative;width:48px;height:68px;flex:none;border-radius:8px;background:linear-gradient(165deg,#fff,#eceef5);
+  color:#171923;border:1px solid #d3d8e4;box-shadow:1px 4px 10px #0009;font-weight:900;
+  user-select:none;-webkit-user-select:none}
+.card.red{color:#d62945}
+.card .corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1.02}
+.card .corner.tl{top:4px;left:5px}
+.card .corner.br{bottom:4px;right:5px;transform:rotate(180deg)}
+.card .corner .r{font-size:15px}
+.card .corner .s{font-size:12px}
+.card .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:27px;opacity:.92}
+.card.istrump{border:1.5px solid var(--gold);background:linear-gradient(165deg,#fffdf2,#f6ecd2)}
+.card.istrump::after{content:"♛";position:absolute;top:2px;right:5px;font-size:11px;color:#c9930a}
+
+#tablecards{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;
+  width:min(58%,430px);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.attackpair{position:relative;width:52px;height:72px;animation:deal .28s ease}
+@keyframes deal{from{opacity:0;transform:translateY(-16px) scale(.85)}to{opacity:1;transform:none}}
+.card.cover{position:absolute;left:13px;top:9px;transform:rotate(6deg);border:1.5px solid #cdb9ff;
+  animation:cover .25s ease;z-index:2}
+@keyframes cover{from{opacity:0;transform:translateY(-18px) rotate(16deg)}to{opacity:1;transform:rotate(6deg)}}
+
+/* соперники вокруг стола */
+.seat{position:absolute;z-index:7;transform:translate(-50%,-50%);width:80px;text-align:center;pointer-events:none}
+.seat .fanbacks{position:relative;height:26px;width:64px;margin:0 auto -13px;z-index:0}
+.seat .fanbacks i{position:absolute;left:50%;bottom:0;width:20px;height:29px;margin-left:-10px;border-radius:3px;
+  border:1.5px solid #d5c9ff;background:repeating-linear-gradient(45deg,#2c2350 0 4px,#5537a0 4px 6px);
+  box-shadow:1px 2px 5px #0009;transform-origin:50% 130%}
+.avatarwrap{position:relative;width:50px;height:50px;margin:0 auto;z-index:1}
+.avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:26px;border:2.5px solid #46536f;background:#232c44;box-shadow:0 6px 16px #000a}
+.seat.active .avatar{border-color:var(--cyan)}
+.ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;
+  border-top-color:var(--cyan);border-right-color:#4ce3c155;animation:spin 1.15s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{position:absolute;top:-4px;right:-9px;z-index:2;min-width:22px;height:22px;padding:0 5px;border-radius:999px;
+  background:linear-gradient(180deg,#b07dff,var(--purple2));border:2px solid #141a2a;
+  font-size:12px;font-weight:950;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px #000a}
+.seat .name{display:inline-block;max-width:86px;margin-top:4px;padding:3px 10px;border-radius:999px;
+  background:#141a2add;border:1px solid #3a4767;font-size:12px;font-weight:850;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.seat.active .name{border-color:var(--cyan);color:var(--cyan)}
+.seat .role{display:block;margin-top:3px;font-size:9px;white-space:nowrap;font-weight:900;letter-spacing:.6px;color:var(--gold);
+  text-shadow:0 2px 6px #000}
+.seat.out{opacity:.45;filter:grayscale(.7)}
+
+/* кнопки действий */
+#controls{display:flex;justify-content:center;gap:9px;flex:none;min-height:52px;align-items:stretch;padding:2px 2px 0}
+.action{flex:1;max-width:190px;border-radius:15px;font-size:16px;font-weight:950;letter-spacing:1px;
+  transition:transform .1s,opacity .15s,filter .15s}
+.action:active:not(:disabled){transform:translateY(3px)}
+.action:disabled{opacity:.28;filter:grayscale(.6);cursor:not-allowed}
+#take{background:linear-gradient(180deg,#ff7d92,var(--red) 60%,#d92c4b);box-shadow:0 5px 0 #8f1730,0 12px 24px #ff547033}
+#beat{background:linear-gradient(180deg,#7df0d2,var(--cyan) 60%,#2bb894);color:#0b2b22;box-shadow:0 5px 0 #177a5f,0 12px 24px #4ce3c133}
+#transfer{background:linear-gradient(180deg,#b07dff,var(--purple) 60%,var(--purple2));box-shadow:0 5px 0 #45218a,0 12px 24px #995cff33}
+
+/* рука игрока */
+#handwrap{flex:none;display:flex;align-items:flex-end;gap:4px;padding:0 2px}
+#me{flex:none;width:58px;text-align:center;padding-bottom:8px}
+#me .avatarwrap{width:46px;height:46px}
+#me .avatar{width:46px;height:46px;font-size:24px;border-color:var(--purple)}
+#me.active .avatar{border-color:var(--cyan)}
+#me .name{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#141a2add;
+  border:1px solid #3a4767;font-size:12px;font-weight:850}
+#me.active .name{border-color:var(--cyan);color:var(--cyan)}
+#hand{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;
+  min-height:104px;padding:16px 6px 4px}
+#hand .card{width:clamp(50px,15.5vw,68px);height:clamp(72px,22vw,96px);flex:0 1 auto;min-width:36px;
+  cursor:pointer;touch-action:pan-y;transform-origin:50% 130%;
+  transform:rotate(var(--rot,0deg)) translateY(var(--lift,0px));
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+#hand .card .corner .r{font-size:17px}
+#hand .card .corner .s{font-size:14px}
+#hand .card .pip{font-size:32px}
+#hand .card.playable{box-shadow:0 0 0 2px var(--cyan),0 10px 22px #000a,0 0 18px #4ce3c14d}
+#hand .card.dim{filter:brightness(.72) saturate(.75)}
+#hand .card.selected{transform:rotate(var(--rot,0deg)) translateY(-22px) scale(1.06);z-index:5;
+  box-shadow:0 0 0 2.5px var(--purple),0 16px 30px #000c,0 0 26px #995cff88}
+#hand .card.shake{animation:shake .32s ease}
+@keyframes shake{0%,100%{margin-bottom:0}25%{margin-bottom:5px}55%{margin-bottom:-3px}80%{margin-bottom:3px}}
+.footer{flex:none;text-align:center;color:#7d879c;font-size:11px;padding:1px 0 3px}
+
+/* результат */
+#overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  padding:20px;background:#05070bd9;backdrop-filter:blur(3px)}
+.dialog{width:min(100%,370px);padding:28px 24px;text-align:center;border-radius:24px;
+  background:linear-gradient(170deg,#2c2350,#151b2c);border:1.5px solid var(--purple);
+  box-shadow:0 24px 60px #000c,0 0 40px #995cff44;animation:pop2 .35s ease}
+@keyframes pop2{from{opacity:0;transform:scale(.88) translateY(14px)}to{opacity:1;transform:none}}
+.dialog .trophy{font-size:58px;line-height:1}
+.dialog h2{margin:12px 0 6px;font-size:27px;font-weight:950}
+.dialog p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+.dialog .playbtn{margin-top:20px;font-size:17px;padding:15px}
+.dialog .tolobby{margin-top:12px;color:var(--muted);font-weight:800;font-size:14px;padding:8px}
+
+@media(min-width:700px){
+  #table{inset:44px 30px 10px}
+  .seat{width:104px}.avatarwrap,.avatar{width:60px;height:60px}.avatar{font-size:31px}
+  .zone.left{left:9%}.zone.right{right:9%}
+  #banner{font-size:17px}
+  .card{width:56px;height:78px}.attackpair{width:60px;height:82px}
 }
-button,select {font:inherit}
-button {cursor:pointer;color:white}
-#app {
-  width:100%;height:100dvh;
-  min-height:100%;display:flex;
-  flex-direction:column;
-  padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
-  background:radial-gradient(ellipse at 50% 0%,#282044,#111522 48%,#090b12);
+@media(max-height:660px){
+  #table{inset:30px 2px 4px}
+  .avatarwrap,.avatar{width:42px;height:42px}.avatar{font-size:22px}
+  .seat .fanbacks{display:none}
+  #hand{min-height:88px;padding-top:12px}
+  #controls{min-height:46px}
+  .footer{display:none}
+  #banner{top:13%;font-size:13px;padding:6px 14px}
 }
-header {
-  height:46px;flex:none;
-  display:flex;align-items:center;
-  justify-content:space-between;
+@media(max-height:820px){
+  .hero .fan{height:64px}
+  .hero .fan .mini{width:40px;height:57px;margin-left:-20px;font-size:15px}
+  h1{font-size:clamp(38px,11vw,56px)}
+  .tagline{margin-top:5px;font-size:13px}
+  .lobby{margin-top:12px}
+  .lobby h2{margin:12px 2px 7px}
+  .modecard{min-height:86px;padding:12px}
+  .modecard .ic{font-size:21px}.modecard .t{margin-top:5px;font-size:16px}
+  .countbtn{height:46px}
+  .playbtn{margin-top:16px;padding:14px}
+  .hint{margin-top:10px}
 }
-.brand {font-weight:950;letter-spacing:2px}
-.brand span {color:var(--purple)}
-.topbtn,.action {
-  background:#202839;border:1px solid #3c4960;
-  border-radius:12px;padding:9px 12px;
-  font-weight:800;
-}
-#setup {
-  width:min(100%,440px);margin:auto;
-  padding:23px;background:#151b28;
-  border:1px solid #39445a;border-radius:22px;
-  box-shadow:0 15px 50px #0008;
-}
-h1 {font-size:30px;margin:0 0 5px}
-.sub {font-size:13px;color:var(--muted);line-height:1.5}
-.field {display:flex;flex-direction:column;gap:7px;margin:17px 0}
-.field label {font-size:13px;color:var(--muted)}
-select {
-  width:100%;padding:12px;
-  color:white;background:#202a39;
-  border:1px solid #45516a;border-radius:12px;
-}
-.primary {
-  width:100%;padding:14px;margin-top:12px;
-  border:0;border-radius:13px;
-  background:linear-gradient(100deg,#7540d8,#a04cff);
-  font-weight:950;letter-spacing:.5px;
-}
-#game {
-  display:none;flex:1;min-height:0;
-  flex-direction:column;gap:7px;
-}
-.status {
-  display:flex;justify-content:space-between;
-  align-items:center;gap:5px;
-  color:var(--muted);font-size:11px;
-  flex:none;padding:0 3px;
-}
-#players {
-  display:flex;justify-content:space-around;
-  gap:5px;flex:none;min-height:43px;
-}
-.player {
-  flex:1;min-width:0;max-width:145px;
-  padding:6px 4px;text-align:center;
-  background:#171e2b;border:1px solid #303b50;
-  border-radius:10px;
-}
-.player.active {
-  border-color:var(--cyan);
-  box-shadow:0 0 12px #4ce3c133;
-}
-.player .name {
-  font-size:11px;font-weight:850;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.player .count {font-size:10px;color:var(--muted)}
-#arena {
-  position:relative;flex:1;min-height:130px;
-  display:flex;align-items:center;justify-content:center;
-  overflow:hidden;border:2px solid #287b5e;
-  border-radius:25px;
-  background:radial-gradient(ellipse at center,#1d7653,#145b43 55%,#0d3d30);
-  box-shadow:inset 0 0 40px #061d16,0 8px 25px #0007;
-}
-#arena:before {
-  content:"";position:absolute;inset:9px;
-  border:1px solid #ffffff20;border-radius:18px;
-  pointer-events:none;
-}
-#center {
-  position:relative;z-index:1;
-  width:100%;padding:8px;
-  display:flex;flex-direction:column;
-  align-items:center;gap:8px;
-}
-#deckrow {display:flex;align-items:center;gap:17px}
-.deck {
-  width:43px;height:61px;border-radius:7px;
-  display:flex;align-items:center;justify-content:center;
-  background:repeating-linear-gradient(45deg,#28234b,#28234b 4px,#5537a0 4px,#5537a0 7px);
-  border:2px solid #d5c9ff;font-weight:900;
-}
-.info {font-size:10px;color:#e3f7ef;text-align:center}
-.card {
-  width:49px;height:71px;flex:none;
-  display:flex;flex-direction:column;
-  justify-content:space-between;padding:5px;
-  border-radius:8px;background:#fff;
-  color:#171923;border:1px solid #d7dbe2;
-  box-shadow:1px 3px 7px #0006;
-  font-weight:900;user-select:none;
-}
-.card.red {color:#d62945}
-.card .rank {font-size:16px;line-height:1}
-.card .suit {font-size:18px;align-self:flex-end}
-.card.trump {
-  transform:rotate(90deg);margin:0 8px;
-}
-#message {
-  min-height:18px;text-align:center;
-  font-size:12px;font-weight:800;color:white;
-}
-#tablecards {
-  min-height:80px;width:100%;
-  display:flex;justify-content:center;
-  align-items:center;flex-wrap:wrap;gap:7px;
-}
-.attackpair {position:relative;width:53px;height:76px}
-.card.cover {
-  position:absolute;left:10px;top:7px;
-  transform:rotate(5deg);border:2px solid #e8dfff;
-}
-#controls {
-  display:flex;justify-content:center;
-  gap:7px;flex:none;
-}
-.action {flex:1;max-width:160px;padding:11px 5px}
-.action.main {
-  background:linear-gradient(100deg,#7140d2,#a14eff);
-  border-color:#a66aff;
-}
-.action:disabled {opacity:.35;cursor:not-allowed}
-#handwrap {flex:none;padding:2px 0 3px}
-.handtitle {
-  display:flex;justify-content:space-between;
-  color:var(--muted);font-size:11px;padding:0 4px 5px;
-}
-#hand {
-  display:flex;align-items:flex-end;
-  justify-content:center;min-height:94px;
-  overflow-x:auto;overflow-y:visible;
-  padding:8px 3px 3px;scrollbar-width:none;
-}
-#hand .card {
-  width:55px;height:81px;flex:none;
-  margin-left:-10px;transition:transform .12s;
-  touch-action:pan-y;
-}
-#hand .card:first-child {margin-left:0}
-#hand .card.selected {
-  transform:translateY(-13px);
-  border:2px solid var(--purple);
-  box-shadow:0 0 15px #a04cff88;
-}
-.footer {
-  flex:none;text-align:center;
-  color:#8490a2;font-size:10px;padding:2px 0;
-}
-#overlay {
-  position:fixed;inset:0;z-index:10;
-  display:none;align-items:center;justify-content:center;
-  padding:20px;background:#05070bdd;
-}
-.dialog {
-  width:min(100%,360px);padding:22px;
-  text-align:center;background:#171e2b;
-  border:1px solid #414c62;border-radius:20px;
-}
-.dialog p {color:var(--muted);font-size:14px;line-height:1.5}
-@media(min-width:700px) {
-  #app {padding-left:24px;padding-right:24px}
-  #hand .card {width:67px;height:96px;margin-left:-5px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-  <div class="brand">QVZR <span>GAMES</span></div>
-  <button class="topbtn" id="restartTop">↻ Новая игра</button>
+  <div class="brand"><span class="suit">♠</span>QVZR <span>GAMES</span></div>
+  <button class="topbtn" id="restartTop">⌂ В лобби</button>
 </header>
 
 <section id="setup">
-  <h1>ДУРАК</h1>
-  <div class="sub">Карточная игра против ботов. Подкидной и переводной режимы. Локальная игра без регистрации.</div>
-  <div class="field">
-    <label for="mode">Режим игры</label>
-    <select id="mode">
-      <option value="throw">Подкидной дурак</option>
-      <option value="transfer">Переводной дурак</option>
-    </select>
+  <div class="hero">
+    <div class="fan" aria-hidden="true">
+      <div class="mini">6♠</div><div class="mini red">Q♥</div><div class="mini">A♣</div>
+      <div class="mini red">K♦</div><div class="mini">10♠</div>
+    </div>
+    <h1>ДУРАК</h1>
+    <div class="tagline">Классическая карточная игра против ботов — <b>без регистрации</b></div>
   </div>
-  <div class="field">
-    <label for="playersCount">Количество игроков</label>
-    <select id="playersCount">
-      <option>2</option><option selected>3</option>
-      <option>4</option><option>5</option><option>6</option>
-    </select>
+  <div class="lobby">
+    <h2>РЕЖИМ ИГРЫ</h2>
+    <div class="modes">
+      <button class="modecard sel" data-mode="throw">
+        <span class="check">✓</span><div class="ic">🃏</div>
+        <div class="t">Подкидной</div>
+        <div class="d">Классика: подкидывай карты тех же достоинств, что уже на столе.</div>
+      </button>
+      <button class="modecard" data-mode="transfer">
+        <span class="check">✓</span><div class="ic">↪️</div>
+        <div class="t">Переводной</div>
+        <div class="d">Переводи ход на соседа картой того же достоинства.</div>
+      </button>
+    </div>
+    <h2>ИГРОКОВ ЗА СТОЛОМ</h2>
+    <div class="counts" id="counts">
+      <button class="countbtn" data-count="2">2</button>
+      <button class="countbtn sel" data-count="3">3</button>
+      <button class="countbtn" data-count="4">4</button>
+      <button class="countbtn" data-count="5">5</button>
+      <button class="countbtn" data-count="6">6</button>
+    </div>
+    <button class="playbtn" id="start">▶ &nbsp;ИГРАТЬ</button>
+    <div class="hint">Коснись карты, чтобы выбрать, ещё раз — чтобы сходить.<br>Или просто свайпни карту вверх.</div>
   </div>
-  <button class="primary" id="start">НАЧАТЬ ИГРУ</button>
 </section>
 
 <section id="game">
   <div class="status">
-    <span id="roundLabel">ПОДКИДНОЙ</span>
-    <span id="deckLabel">Колода: 36</span>
-    <span id="trumpLabel">Козырь: ♠</span>
+    <span class="pill" id="roundLabel">ПОДКИДНОЙ</span>
+    <span class="pill">Колода: <b id="deckLabel">36</b></span>
+    <span class="pill trump">Козырь: <b id="trumpLabel">♠</b></span>
   </div>
-  <div id="players"></div>
-  <div id="arena">
-    <div id="center">
-      <div id="deckrow">
-        <div>
-          <div class="deck" id="deck">36</div>
-          <div class="info">колода</div>
-        </div>
-        <div>
-          <div id="trumpCard" class="card trump">
-            <span class="rank">A</span><span class="suit">♠</span>
-          </div>
-          <div class="info">козырь</div>
-        </div>
+  <div id="stage">
+    <div id="table">
+      <div class="zone left">
+        <div id="deckZone"></div>
+        <div class="zlabel" id="deckCaption">КОЛОДА</div>
       </div>
-      <div id="message">Подготовка игры</div>
+      <div class="zone right">
+        <div class="discardpile" id="discardPile"><div class="back"></div><div class="back"></div></div>
+        <div class="zlabel" id="discardCaption">БИТО</div>
+      </div>
       <div id="tablecards"></div>
+      <div id="banner">Игра началась!</div>
+      <div id="message"></div>
     </div>
+    <div id="seats"></div>
   </div>
   <div id="controls">
     <button class="action" id="take">ВЗЯТЬ</button>
-    <button class="action main" id="beat">БИТО</button>
-    <button class="action" id="transfer">ПЕРЕВЕСТИ</button>
+    <button class="action" id="beat">БИТО ✓</button>
+    <button class="action" id="transfer">ПЕРЕВЕСТИ ↪</button>
   </div>
   <div id="handwrap">
-    <div class="handtitle">
-      <span>ВАШИ КАРТЫ</span><span id="handCount">6 карт</span>
-    </div>
+    <div id="me"></div>
     <div id="hand"></div>
   </div>
-  <div class="footer">Коснись карты для выбора. Свайп вверх для хода.</div>
+  <div class="footer">Коснись карты для выбора, ещё раз — для хода. Свайп вверх — тоже ход.</div>
 </section>
 </div>
 
-<div id="overlay">
-  <div class="dialog">
-    <h2 id="resultTitle">Игра окончена</h2>
-    <p id="resultText"></p>
-    <button class="primary" id="newGame">СЫГРАТЬ ЕЩЁ</button>
-  </div>
-</div>
+<div id="overlay"><div class="dialog">
+  <div class="trophy" id="resultIcon">🏆</div>
+  <h2 id="resultTitle">Игра окончена</h2>
+  <p id="resultText"></p>
+  <button class="playbtn" id="newGame">СЫГРАТЬ ЕЩЁ</button>
+  <button class="tolobby" id="toLobby">Вернуться в лобби</button>
+</div></div>
 
 <script>
 'use strict';
@@ -284,412 +362,363 @@ const suits=['♠','♥','♦','♣'];
 const ranks=['6','7','8','9','10','J','Q','K','A'];
 const values=Object.fromEntries(ranks.map((r,i)=>[r,i]));
 const $=id=>document.getElementById(id);
+const BOT_NAMES=['Макс','Анна','Дима','Ольга','Сергей'];
+const BOT_FACES=['🦊','🐼','🦁','🐸','🦉'];
+const BOT_COLORS=[
+ 'linear-gradient(160deg,#ff9a5c,#e85d3d)','linear-gradient(160deg,#ff7db1,#d63d7e)',
+ 'linear-gradient(160deg,#ffc94d,#e08a00)','linear-gradient(160deg,#5ce08a,#1f9d55)',
+ 'linear-gradient(160deg,#5cb8ff,#2b6fe0)'];
+/* позиции соперников вокруг стола: [left%, top%] для каждого числа игроков */
+const SEATS={
+ 2:[[50,10]],
+ 3:[[22,10],[78,10]],
+ 4:[[13,42],[50,10],[87,42]],
+ 5:[[13,44],[28,10],[72,10],[87,44]],
+ 6:[[13,44],[24,10],[50,8],[76,10],[87,44]]
+};
+let state=null,selected=null,botTimer=null,flashTimer=null,busy=false;
+let chosenMode='throw',chosenCount=3,lastBanner='';
 
-let state=null;
-let selected=null;
-let botTimer=null;
-let busy=false;
- function makeDeck(){
- const deck=[];
- for(const suit of suits){
-  for(const rank of ranks){
-   deck.push({suit,rank,id:rank+suit});
-  }
- }
- for(let i=deck.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [deck[i],deck[j]]=[deck[j],deck[i]];
- }
- return deck;
-}
-
-function next(i){
- let n=(i+1)%state.players.length;
- let attempts=0;
- while(state.players[n].hand.length===0&&attempts<state.players.length){
-  n=(n+1)%state.players.length;
-  attempts++;
- }
- return n;
-}
-
+function makeDeck(){const deck=[];for(const suit of suits)for(const rank of ranks)deck.push({suit,rank,id:rank+suit});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}return deck}
+function next(i){let n=(i+1)%state.players.length,attempts=0;while(state.players[n].hand.length===0&&state.deck.length===0&&attempts<state.players.length){n=(n+1)%state.players.length;attempts++}return n}
 function isTrump(c){return c.suit===state.trump}
 function value(c){return values[c.rank]}
-
-function sortHand(hand){
- hand.sort((a,b)=>{
-  if(isTrump(a)!==isTrump(b)) return isTrump(a)?1:-1;
-  if(a.suit!==b.suit) return suits.indexOf(a.suit)-suits.indexOf(b.suit);
-  return value(a)-value(b);
- });
-}
-
-function beats(attack,defense){
- if(attack.suit===defense.suit) return value(defense)>value(attack);
- return isTrump(defense)&&!isTrump(attack);
-}
+function sortHand(hand){hand.sort((a,b)=>{if(isTrump(a)!==isTrump(b))return isTrump(a)?1:-1;if(a.suit!==b.suit)return suits.indexOf(a.suit)-suits.indexOf(b.suit);return value(a)-value(b)})}
+function beats(attack,defense){if(attack.suit===defense.suit)return value(defense)>value(attack);return isTrump(defense)&&!isTrump(attack)}
+function activeIndex(){return (state.phase==='attack'||state.phase==='throw')?state.attacker:state.defender}
 
 function startGame(){
- clearTimeout(botTimer);
- busy=false;
- selected=null;
- const count=Number($('playersCount').value);
- const mode=$('mode').value;
- const deck=makeDeck();
- const players=Array.from({length:count},(_,i)=>({
-  name:i===0?'Вы':'Бот '+i,
-  hand:[],
-  human:i===0
- }));
- for(let n=0;n<6;n++){
-  for(let i=0;i<count;i++) players[i].hand.push(deck.pop());
- }
- const trumpCard=deck[deck.length-1];
- const trump=trumpCard.suit;
- players.forEach(p=>{
-  p.hand.sort((a,b)=>ranks.indexOf(a.rank)-ranks.indexOf(b.rank));
- });
- let first=0,lowest=99;
- players.forEach((p,i)=>{
-  p.hand.forEach(c=>{
-   if(c.suit===trump&&value(c)<lowest){
-    lowest=value(c);first=i;
-   }
-  });
- });
- state={
-  mode,players,deck,trump,trumpCard,
-  attacker:first,defender:(first+1)%count,
-  table:[],phase:'attack',
-  roundLimit:6,message:'Игра началась!',
-  finished:false
- };
- players.forEach(p=>sortHand(p.hand));
- $('setup').style.display='none';
- $('game').style.display='flex';
- $('overlay').style.display='none';
- render();
- if(state.attacker!==0) scheduleBot();
+  clearTimeout(botTimer);clearTimeout(flashTimer);busy=false;selected=null;lastBanner='';
+  const count=chosenCount,mode=chosenMode,deck=makeDeck();
+  const players=Array.from({length:count},(_,i)=>({
+    name:i===0?'Вы':BOT_NAMES[i-1],face:i===0?'😎':BOT_FACES[i-1],
+    color:i===0?'linear-gradient(160deg,#b07dff,#6d3bd1)':BOT_COLORS[i-1],
+    hand:[],human:i===0}));
+  for(let n=0;n<6;n++)for(let i=0;i<count;i++)players[i].hand.push(deck.pop());
+  /* При 6 игроках колода раздаётся полностью: козырь определяет последняя розданная карта. */
+  const trumpCard=deck.length?deck[deck.length-1]:players[count-1].hand[players[count-1].hand.length-1];
+  const trump=trumpCard.suit;
+  let first=0,lowest=99;
+  players.forEach((p,i)=>p.hand.forEach(c=>{if(c.suit===trump&&values[c.rank]<lowest){lowest=values[c.rank];first=i}}));
+  state={mode,players,deck,trump,trumpCard,attacker:first,defender:(first+1)%count,
+    table:[],phase:'attack',roundLimit:6,discard:0,flash:'',
+    message:'Первый ход — у игрока с младшим козырем.',finished:false};
+  players.forEach(p=>sortHand(p.hand));
+  $('setup').style.display='none';$('game').style.display='flex';
+  $('overlay').style.display='none';$('restartTop').style.display='inline-flex';
+  render();if(state.attacker!==0)scheduleBot();
 }
-
-function tableRanks(){
- const result=[];
- state.table.forEach(p=>{
-  result.push(p.attack.rank);
-  if(p.defense) result.push(p.defense.rank);
- });
- return result;
-}
-
+function tableRanks(){const r=[];state.table.forEach(p=>{r.push(p.attack.rank);if(p.defense)r.push(p.defense.rank)});return r}
 function canAdd(card){
- if(state.table.length>=state.roundLimit) return false;
- if(state.table.length>=state.players[state.defender].hand.length) return false;
- if(state.table.length===0) return true;
- return tableRanks().includes(card.rank);
+  if(state.table.length>=state.roundLimit)return false;
+  if(state.table.length>=state.players[state.defender].hand.length)return false;
+  if(state.table.length===0)return true;
+  return tableRanks().includes(card.rank);
 }
-
+function canTransfer(card,player){
+  if(state.mode!=='transfer'||state.phase!=='defend'||state.defender!==player)return false;
+  if(state.table.some(p=>p.defense)||!state.table.length)return false;
+  if(!state.table.every(p=>p.attack.rank===card.rank))return false;
+  const target=next(player);
+  return target!==player&&state.players[target].hand.length>=state.table.length+1;
+}
+function flash(text){state.flash=text;clearTimeout(flashTimer);
+  flashTimer=setTimeout(()=>{if(state){state.flash='';render()}},1250)}
 function attack(card,player){
- if(state.finished||state.phase!=='attack'||state.attacker!==player) return false;
- const hand=state.players[player].hand;
- const index=hand.findIndex(c=>c.id===card.id);
- if(index<0||!canAdd(card)) return false;
- hand.splice(index,1);
- state.table.push({attack:card,defense:null});
- state.phase='defend';
- state.message=state.players[state.defender].name+', отбивайся или бери.';
- selected=null;
- render();
- if(state.defender!==0) scheduleBot();
- return true;
+  if(state.finished||state.phase!=='attack'||state.attacker!==player)return false;
+  const hand=state.players[player].hand,index=hand.findIndex(c=>c.id===card.id);
+  if(index<0||!canAdd(card))return false;
+  hand.splice(index,1);state.table.push({attack:card,defense:null});state.phase='defend';
+  state.message=state.players[player].name+' ходит: '+card.rank+card.suit;
+  selected=null;render();if(state.defender!==0)scheduleBot();return true;
 }
-
 function defend(card,player){
- if(state.finished||state.phase!=='defend'||state.defender!==player) return false;
- const pair=state.table.find(p=>!p.defense);
- if(!pair) return false;
- if(!beats(pair.attack,card)) return false;
- const hand=state.players[player].hand;
- const index=hand.findIndex(c=>c.id===card.id);
- if(index<0) return false;
- hand.splice(index,1);
- pair.defense=card;
- selected=null;
- if(state.table.every(p=>p.defense)){
-  state.phase='throw';
-  state.message='Все карты отбиты. Можно подкинуть или нажать БИТО.';
- }
- render();
- if(state.phase==='throw'&&state.attacker!==0) scheduleBot();
- return true;
+  if(state.finished||state.phase!=='defend'||state.defender!==player)return false;
+  const pair=state.table.find(p=>!p.defense);
+  if(!pair||!beats(pair.attack,card))return false;
+  const hand=state.players[player].hand,index=hand.findIndex(c=>c.id===card.id);
+  if(index<0)return false;
+  hand.splice(index,1);pair.defense=card;selected=null;
+  state.message=state.players[player].name+' отбивает: '+card.rank+card.suit;
+  if(state.table.every(p=>p.defense)){state.phase='throw';
+    state.message='Все карты отбиты. Можно подкинуть или нажать «Бито».'}
+  render();if(state.phase==='throw'&&state.attacker!==0)scheduleBot();return true;
 }
-
 function takeCards(player){
- if(state.finished||state.defender!==player||state.phase!=='defend') return;
- const hand=state.players[player].hand;
- state.table.forEach(p=>{
-  hand.push(p.attack);
-  if(p.defense) hand.push(p.defense);
- });
- sortHand(hand);
- finishRound(false);
-}
-
-function beatRound(){
- if(state.finished||state.phase!=='throw') return;
- if(state.table.length===0||state.table.some(p=>!p.defense)) return;
- finishRound(true);
-}
-
-function throwCard(card,player){
- if(state.finished||state.phase!=='throw'||player!==state.attacker) return false;
- if(!canAdd(card)) return false;
- const hand=state.players[player].hand;
- const index=hand.findIndex(c=>c.id===card.id);
- if(index<0) return false;
- hand.splice(index,1);
- state.table.push({attack:card,defense:null});
- state.phase='defend';
- state.message='Подкинута карта '+card.rank+'.';
- selected=null;
- render();
- if(state.defender!==0) scheduleBot();
- return true;
-}
-
-function transferCard(card,player){
- if(state.mode!=='transfer'||state.phase!=='defend'||state.defender!==player) return false;
- if(state.table.some(p=>p.defense)) return false;
- if(!state.table.length) return false;
- if(!state.table.every(p=>p.attack.rank===card.rank)) return false;
- const target=next(player);
- if(target===player) return false;
- if(state.players[target].hand.length<state.table.length+1) return false;
- const hand=state.players[player].hand;
- const index=hand.findIndex(c=>c.id===card.id);
- if(index<0) return false;
- hand.splice(index,1);
- state.table.push({attack:card,defense:null});
- state.defender=target;
- state.message=state.players[target].name+' получил перевод.';
- selected=null;
- render();
- if(target!==0) scheduleBot();
- return true;
-}
-
-function finishRound(defended){
- const oldAttacker=state.attacker;
- const oldDefender=state.defender;
- if(defended){
-  state.attacker=oldDefender;
- }else{
-  state.attacker=next(oldDefender);
- }
- state.defender=next(state.attacker);
- state.table=[];
- state.phase='attack';
- selected=null;
- drawCards(oldAttacker,oldDefender);
- checkWinner();
- if(!state.finished){
-  state.message=defended?'Отбились! Карты в отбой.':'Защитник забрал карты.';
-  render();
-  if(state.attacker!==0) scheduleBot();
- }
-}
-
-function drawCards(attacker,defender){
- const order=[];
- let player=attacker;
- for(let i=0;i<state.players.length;i++){
-  order.push(player);
-  player=(player+1)%state.players.length;
- }
- order.forEach(i=>{
-  const hand=state.players[i].hand;
-  while(hand.length<6&&state.deck.length){
-   hand.push(state.deck.pop());
-  }
+  if(state.finished||state.defender!==player||state.phase!=='defend')return;
+  const hand=state.players[player].hand;
+  state.table.forEach(p=>{hand.push(p.attack);if(p.defense)hand.push(p.defense)});
   sortHand(hand);
- });
+  flash(player===0?'Вы взяли карты':state.players[player].name+' берёт карты');
+  finishRound(false);
+}
+function beatRound(){
+  if(state.finished||state.phase!=='throw'||state.table.length===0||state.table.some(p=>!p.defense))return;
+  state.discard+=state.table.length*2;flash('Бито! ✓');finishRound(true);
+}
+function throwCard(card,player){
+  if(state.finished||state.phase!=='throw'||player!==state.attacker||!canAdd(card))return false;
+  const hand=state.players[player].hand,index=hand.findIndex(c=>c.id===card.id);
+  if(index<0)return false;
+  hand.splice(index,1);state.table.push({attack:card,defense:null});state.phase='defend';
+  state.message=state.players[player].name+' подкидывает: '+card.rank+card.suit;
+  selected=null;render();if(state.defender!==0)scheduleBot();return true;
+}
+function transferCard(card,player){
+  if(!canTransfer(card,player))return false;
+  const target=next(player),hand=state.players[player].hand;
+  const index=hand.findIndex(c=>c.id===card.id);
+  if(index<0)return false;
+  hand.splice(index,1);state.table.push({attack:card,defense:null});state.defender=target;
+  state.message=state.players[player].name+' переводит на игрока '+state.players[target].name;
+  flash('Перевод! ↪');selected=null;render();
+  if(target!==0)scheduleBot();return true;
+}
+function finishRound(defended){
+  const oldAttacker=state.attacker,oldDefender=state.defender;
+  state.table=[];state.phase='attack';selected=null;
+  drawCards(oldAttacker);checkWinner();
+  if(state.finished){render();return}
+  state.attacker=defended?oldDefender:next(oldDefender);
+  if(state.players[state.attacker].hand.length===0)state.attacker=next(state.attacker);
+  state.defender=next(state.attacker);
+  state.message=defended?'Отбились! Карты ушли в отбой.':'Защитник забрал карты и пропускает ход.';
+  render();if(state.attacker!==0)scheduleBot();
+}
+function drawCards(attacker){
+  let player=attacker;
+  for(let i=0;i<state.players.length;i++){
+    const hand=state.players[player].hand;
+    while(hand.length<6&&state.deck.length)hand.push(state.deck.pop());
+    sortHand(hand);player=(player+1)%state.players.length;
+  }
+}
+function checkWinner(){
+  if(state.deck.length>0)return;
+  const remaining=state.players.filter(p=>p.hand.length>0);
+  if(remaining.length<=1){
+    state.finished=true;const loser=remaining[0];
+    $('resultIcon').textContent=!loser?'🤝':(loser.human?'🃏':'🏆');
+    $('resultTitle').textContent=!loser?'Ничья!':(loser.human?'Вы — дурак!':loser.name+' — дурак!');
+    $('resultText').textContent=!loser?'Все игроки избавились от карт одновременно.':
+      (loser.human?'У вас остались карты, остальные вышли из игры. Поздравляем победителей!':
+       'У игрока '+loser.name+' остались карты. Вы вышли из игры — победа!');
+    $('overlay').style.display='flex';
+  }
 }
 
-function checkWinner(){
- if(state.deck.length>0) return;
- const remaining=state.players.filter(p=>p.hand.length>0);
- if(remaining.length<=1){
-  state.finished=true;
-  const loser=remaining[0];
-  $('resultTitle').textContent=loser?loser.name+' — дурак!':'Ничья!';
-  $('resultText').textContent=loser?
-   'У него остались карты. Остальные игроки вышли из игры.':
-   'Все игроки избавились от карт.';
-  $('overlay').style.display='flex';
- }
+/* ---------- отрисовка ---------- */
+function cardHTML(card){
+  return '<span class="corner tl"><span class="r">'+card.rank+'</span><span class="s">'+card.suit+'</span></span>'+
+         '<span class="pip">'+card.suit+'</span>'+
+         '<span class="corner br"><span class="r">'+card.rank+'</span><span class="s">'+card.suit+'</span></span>';
 }
- function renderCard(card){
- const el=document.createElement('div');
- el.className='card'+('♥♦'.includes(card.suit)?' red':'');
- el.innerHTML='<span class="rank">'+card.rank+'</span><span class="suit">'+card.suit+'</span>';
- return el;
+function renderCard(card){
+  const el=document.createElement('div');
+  el.className='card'+('♥♦'.includes(card.suit)?' red':'')+(isTrump(card)?' istrump':'');
+  el.innerHTML=cardHTML(card);return el;
 }
+function bannerText(){
+  if(state.flash)return state.flash;
+  if(state.finished)return 'Игра окончена';
+  const a=state.players[state.attacker].name,d=state.players[state.defender].name;
+  if(state.phase==='attack')return state.attacker===0?'Ваш ход — ходите!':'Ходит '+a;
+  if(state.phase==='defend')return state.defender===0?'Отбивайтесь или берите!':d+' отбивается…';
+  return state.attacker===0?'Подкиньте или «Бито»':a+' решает: подкинуть?';
+}
+function canPlay(card){
+  if(state.finished)return false;
+  if((state.phase==='attack'||state.phase==='throw')&&state.attacker===0)return canAdd(card);
+  if(state.phase==='defend'&&state.defender===0){
+    const pair=state.table.find(p=>!p.defense);
+    return (pair&&beats(pair.attack,card))||canTransfer(card,0);
+  }
+  return false;
+}
+function myTurn(){return !state.finished&&activeIndex()===0}
 
 function render(){
- if(!state)return;
+  if(!state)return;
+  $('roundLabel').textContent=state.mode==='throw'?'ПОДКИДНОЙ':'ПЕРЕВОДНОЙ';
+  $('deckLabel').textContent=state.deck.length;
+  $('trumpLabel').textContent=state.trump;
 
- $('roundLabel').textContent=state.mode==='throw'?'ПОДКИДНОЙ':'ПЕРЕВОДНОЙ';
- $('deckLabel').textContent='Колода: '+state.deck.length;
- $('trumpLabel').textContent='Козырь: '+state.trump;
- $('deck').textContent=state.deck.length;
-
- const trumpEl=$('trumpCard');
- trumpEl.className='card trump'+('♥♦'.includes(state.trump)?' red':'');
- trumpEl.innerHTML='<span class="rank">'+state.trumpCard.rank+'</span><span class="suit">'+state.trump+'</span>';
-
- $('players').innerHTML='';
- state.players.forEach((p,i)=>{
-  const el=document.createElement('div');
-  el.className='player'+
-   ((state.phase==='attack'?state.attacker:state.defender)===i?' active':'');
-  el.innerHTML='<div class="name">'+p.name+'</div><div class="count">'+p.hand.length+' карт</div>';
-  $('players').appendChild(el);
- });
-
- $('tablecards').innerHTML='';
- state.table.forEach(pair=>{
-  const wrap=document.createElement('div');
-  wrap.className='attackpair';
-  wrap.appendChild(renderCard(pair.attack));
-  if(pair.defense){
-   const cover=renderCard(pair.defense);
-   cover.classList.add('cover');
-   wrap.appendChild(cover);
+  /* колода и козырь слева */
+  const dz=$('deckZone');
+  if(state.deck.length>0){
+    dz.innerHTML='<div class="deckstack"><div class="card trumpunder'+
+      ('♥♦'.includes(state.trump)?' red':'')+'">'+cardHTML(state.trumpCard)+'</div>'+
+      '<div class="back"></div><div class="back"></div><div class="back">'+state.deck.length+'</div></div>';
+    $('deckCaption').textContent='КОЛОДА · '+state.deck.length;
+  }else{
+    dz.innerHTML='<div class="deckempty">'+state.trump+'</div>';
+    $('deckCaption').textContent='КОЗЫРЬ '+state.trump;
   }
-  $('tablecards').appendChild(wrap);
- });
+  /* отбой справа */
+  $('discardPile').className='discardpile'+(state.discard>0?' full':'');
+  $('discardCaption').textContent=state.discard>0?'БИТО · '+state.discard:'БИТО';
 
- $('message').textContent=state.message;
- $('hand').innerHTML='';
-
- state.players[0].hand.forEach(card=>{
-  const el=renderCard(card);
-  if(selected===card.id)el.classList.add('selected');
-
-  el.addEventListener('click',()=>{
-   if(selected===card.id){
-    playCard(card);
-   }else{
-    selected=card.id;
-    render();
-   }
+  /* соперники вокруг стола */
+  const seats=$('seats');seats.innerHTML='';
+  const positions=SEATS[state.players.length],act=activeIndex();
+  state.players.forEach((p,i)=>{
+    if(i===0)return;
+    const pos=positions[i-1],el=document.createElement('div');
+    el.className='seat'+(act===i&&!state.finished?' active':'')+(p.hand.length===0?' out':'');
+    el.style.left=pos[0]+'%';el.style.top=pos[1]+'%';
+    const backs=Math.min(p.hand.length,6);let fan='';
+    for(let k=0;k<backs;k++){
+      const rot=(k-(backs-1)/2)*13;
+      fan+='<i style="transform:rotate('+rot+'deg)"></i>';
+    }
+    const role=p.hand.length===0?'ВЫШЕЛ':(i===state.attacker?'⚔ ХОДИТ':(i===state.defender?'🛡 ОТБИВАЕТСЯ':''));
+    el.innerHTML='<div class="fanbacks">'+fan+'</div>'+
+      '<div class="avatarwrap">'+(act===i&&!state.finished?'<div class="ring"></div>':'')+
+      '<div class="avatar" style="background:'+p.color+'">'+p.face+'</div>'+
+      '<div class="badge">'+p.hand.length+'</div></div>'+
+      '<span class="name">'+p.name+'</span>'+
+      (role?'<span class="role">'+role+'</span>':'');
+    seats.appendChild(el);
   });
 
-  let startY=0;
-  el.addEventListener('touchstart',e=>{
-   startY=e.touches[0].clientY;
-  },{passive:true});
-  el.addEventListener('touchend',e=>{
-   const delta=startY-e.changedTouches[0].clientY;
-   if(delta>30)playCard(card);
-  },{passive:true});
+  /* карты на столе */
+  const tc=$('tablecards');tc.innerHTML='';
+  state.table.forEach(pair=>{
+    const wrap=document.createElement('div');wrap.className='attackpair';
+    wrap.appendChild(renderCard(pair.attack));
+    if(pair.defense){const cover=renderCard(pair.defense);cover.classList.add('cover');wrap.appendChild(cover)}
+    tc.appendChild(wrap);
+  });
 
-  $('hand').appendChild(el);
- });
+  /* баннер и сообщение */
+  const bt=bannerText(),banner=$('banner');
+  banner.textContent=bt;
+  banner.className=myTurn()||state.flash?'mine':'';
+  if(bt!==lastBanner){lastBanner=bt;banner.classList.remove('pop');void banner.offsetWidth;banner.classList.add('pop')}
+  $('message').textContent=state.table.length===0&&state.phase==='attack'?state.message:state.message;
 
- $('handCount').textContent=state.players[0].hand.length+' карт';
- $('take').disabled=state.defender!==0||state.phase!=='defend';
- $('beat').disabled=state.phase!=='throw'||
-  state.table.length===0||state.table.some(p=>!p.defense);
- $('transfer').disabled=state.mode!=='transfer'||
-  state.defender!==0||state.phase!=='defend';
+  /* свой аватар */
+  const me=$('me'),human=state.players[0];
+  me.className=myTurn()?'active':'';
+  me.innerHTML='<div class="avatarwrap">'+(myTurn()?'<div class="ring"></div>':'')+
+    '<div class="avatar" style="background:'+human.color+'">'+human.face+'</div>'+
+    '<div class="badge">'+human.hand.length+'</div></div><span class="name">Вы</span>';
+
+  /* рука веером */
+  const handEl=$('hand');handEl.innerHTML='';
+  const hand=human.hand,n=hand.length,turn=myTurn();
+  const overlap=n<=6?17:n<=9?23:n<=12?31:37;
+  hand.forEach((card,i)=>{
+    const el=renderCard(card);
+    const mid=(n-1)/2,rot=(i-mid)*Math.min(5,26/Math.max(n,1));
+    el.style.setProperty('--rot',rot.toFixed(1)+'deg');
+    el.style.setProperty('--lift',(Math.abs(i-mid)*2.2).toFixed(1)+'px');
+    if(i>0)el.style.marginLeft='-'+overlap+'px';
+    el.style.zIndex=i+1;
+    if(selected===card.id)el.classList.add('selected');
+    if(turn){if(canPlay(card))el.classList.add('playable');else el.classList.add('dim')}
+    el.addEventListener('click',()=>{
+      if(selected===card.id){if(!playCard(card))shake(el)}
+      else{selected=card.id;render()}
+    });
+    let startY=0;
+    el.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});
+    el.addEventListener('touchend',e=>{
+      if(startY-e.changedTouches[0].clientY>30&&!playCard(card))shake(el);
+    },{passive:true});
+    handEl.appendChild(el);
+  });
+
+  /* кнопки действий */
+  $('take').disabled=state.defender!==0||state.phase!=='defend'||state.finished;
+  $('beat').disabled=state.attacker!==0||state.phase!=='throw'||state.table.length===0||
+    state.table.some(p=>!p.defense)||state.finished;
+  const tr=$('transfer');
+  tr.style.display=state.mode==='transfer'?'':'none';
+  tr.disabled=state.defender!==0||state.phase!=='defend'||state.finished||
+    !hand.some(c=>canTransfer(c,0));
 }
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 
 function playCard(card){
- if(state.finished||busy)return;
-
- if(state.phase==='attack'&&state.attacker===0){
-  attack(card,0);
- }else if(state.phase==='defend'&&state.defender===0){
-  if(state.mode==='transfer'&&transferCard(card,0))return;
-  defend(card,0);
- }else if(state.phase==='throw'&&state.attacker===0){
-  throwCard(card,0);
- }
-}
-
-function botChooseAttack(player){
- const possible=state.players[player].hand.filter(canAdd);
- possible.sort((a,b)=>{
-  if(isTrump(a)!==isTrump(b))return isTrump(a)?1:-1;
-  return value(a)-value(b);
- });
- return possible[0]||null;
-}
-
-function botChooseDefense(player){
- const pair=state.table.find(p=>!p.defense);
- if(!pair)return null;
- const possible=state.players[player].hand.filter(c=>beats(pair.attack,c));
- possible.sort((a,b)=>{
-  if(isTrump(a)!==isTrump(b))return isTrump(a)?1:-1;
-  return value(a)-value(b);
- });
- return possible[0]||null;
-}
-
-function scheduleBot(){
- clearTimeout(botTimer);
- if(!state||state.finished||busy)return;
-
- busy=true;
- botTimer=setTimeout(()=>{
-  busy=false;
-  if(!state||state.finished)return;
-
-  if(state.phase==='attack'&&state.attacker!==0){
-   const player=state.attacker;
-   const card=botChooseAttack(player);
-   if(card){
-    attack(card,player);
-   }else{
-    state.message=state.players[player].name+' пропускает ход.';
-    render();
-   }
-  }else if(state.phase==='defend'&&state.defender!==0){
-   const player=state.defender;
-   const card=botChooseDefense(player);
-   if(card)defend(card,player);
-   else takeCards(player);
-  }else if(state.phase==='throw'&&state.attacker!==0){
-   const player=state.attacker;
-   const card=botChooseAttack(player);
-   if(card)throwCard(card,player);
-   else beatRound();
+  if(!state||state.finished||busy)return false;
+  if(state.phase==='attack'&&state.attacker===0)return attack(card,0);
+  if(state.phase==='defend'&&state.defender===0){
+    if(defend(card,0))return true;          /* сначала отбиться, если можно */
+    return transferCard(card,0);            /* иначе — перевод той же картой */
   }
- },650);
+  if(state.phase==='throw'&&state.attacker===0)return throwCard(card,0);
+  return false;
 }
 
-$('start').addEventListener('click',startGame);
+/* ---------- боты ---------- */
+function botChooseAttack(player){
+  const possible=state.players[player].hand.filter(canAdd);
+  possible.sort((a,b)=>isTrump(a)!==isTrump(b)?(isTrump(a)?1:-1):value(a)-value(b));
+  return possible[0]||null;
+}
+function botChooseDefense(player){
+  const pair=state.table.find(p=>!p.defense);
+  if(!pair)return null;
+  const possible=state.players[player].hand.filter(c=>beats(pair.attack,c));
+  possible.sort((a,b)=>isTrump(a)!==isTrump(b)?(isTrump(a)?1:-1):value(a)-value(b));
+  return possible[0]||null;
+}
+function scheduleBot(){
+  clearTimeout(botTimer);
+  if(!state||state.finished||busy)return;
+  busy=true;
+  botTimer=setTimeout(()=>{
+    busy=false;
+    if(!state||state.finished)return;
+    if(state.phase==='attack'&&state.attacker!==0){
+      const player=state.attacker,card=botChooseAttack(player);
+      if(card)attack(card,player);
+      else{state.attacker=next(player);state.defender=next(state.attacker);
+        state.message='Ход переходит к игроку '+state.players[state.attacker].name;
+        render();if(state.attacker!==0)scheduleBot()}
+    }else if(state.phase==='defend'&&state.defender!==0){
+      const player=state.defender;
+      const transfer=state.players[player].hand.find(c=>canTransfer(c,player));
+      if(transfer&&Math.random()<0.75)transferCard(transfer,player);
+      else{const card=botChooseDefense(player);
+        if(card)defend(card,player);else takeCards(player)}
+    }else if(state.phase==='throw'&&state.attacker!==0){
+      const player=state.attacker,card=botChooseAttack(player);
+      if(card&&Math.random()<0.85)throwCard(card,player);else beatRound();
+    }
+  },780);
+}
 
-$('restartTop').addEventListener('click',()=>{
- clearTimeout(botTimer);
- state=null;
- busy=false;
- $('game').style.display='none';
- $('setup').style.display='block';
- $('overlay').style.display='none';
+/* ---------- лобби и кнопки ---------- */
+document.querySelectorAll('.modecard').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    chosenMode=btn.dataset.mode;
+    document.querySelectorAll('.modecard').forEach(b=>b.classList.toggle('sel',b===btn));
+  });
 });
-
+document.querySelectorAll('.countbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    chosenCount=Number(btn.dataset.count);
+    document.querySelectorAll('.countbtn').forEach(b=>b.classList.toggle('sel',b===btn));
+  });
+});
+function toLobby(){
+  clearTimeout(botTimer);clearTimeout(flashTimer);state=null;busy=false;selected=null;
+  $('game').style.display='none';$('setup').style.display='flex';
+  $('overlay').style.display='none';$('restartTop').style.display='none';
+}
+$('start').addEventListener('click',startGame);
+$('restartTop').addEventListener('click',toLobby);
+$('toLobby').addEventListener('click',toLobby);
 $('newGame').addEventListener('click',startGame);
 $('take').addEventListener('click',()=>takeCards(0));
 $('beat').addEventListener('click',beatRound);
-
 $('transfer').addEventListener('click',()=>{
- if(!selected)return;
- const card=state.players[0].hand.find(c=>c.id===selected);
- if(card)transferCard(card,0);
+  if(!selected||!state)return;
+  const card=state.players[0].hand.find(c=>c.id===selected);
+  if(card)transferCard(card,0);
 });
-
 })();
 </script>
 </body>
