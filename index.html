@@ -1008,6 +1008,132 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
   .headright{gap:6px}
   .topbtn{padding:6px 9px;font-size:12px}
 }
+
+/* ============================================================
+   BIG UPDATE 1.0 STAGE 1: групповые ходы, отмена броска,
+   настройка завершения/скорости партии, горизонтальный стол.
+   ============================================================ */
+.finishes,.paces{display:flex;gap:9px}
+.finishbtn,.pacebtn{flex:1;min-height:52px;border-radius:16px;font-size:15.5px;font-weight:900;
+  padding:7px 6px;line-height:1.15;color:#fff;
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;transition:all .2s}
+.finishbtn small,.pacebtn small{display:block;margin-top:3px;font-size:10.5px;font-weight:750;
+  color:var(--muted);line-height:1.3}
+.finishbtn:active,.pacebtn:active{transform:scale(.96)}
+.finishbtn.sel,.pacebtn.sel{border-color:var(--cyan);color:var(--cyan);
+  box-shadow:0 0 0 1px var(--cyan),0 8px 22px #4ce3c12e;
+  background:linear-gradient(165deg,#173a3c,#14202e)}
+.finishbtn.sel small,.pacebtn.sel small{color:#9be8d8}
+#controls .action{flex:0 1 168px;min-width:0}
+#groupAction{text-transform:uppercase;background:linear-gradient(180deg,#b07dff,var(--purple) 60%,var(--purple2));
+  color:#fff;box-shadow:0 6px 18px #995cff44}
+#undoAction{flex:0 1 138px;background:#241b45;border:1.5px solid #ffc94d99;color:#ffe9b0;
+  box-shadow:0 6px 18px #0008}
+#hand .card.notgroup{filter:brightness(.58) saturate(.65)}
+#hand .card.selected{box-shadow:0 0 0 2.5px var(--cyan),0 14px 26px #000b,0 0 20px #4ce3c155}
+
+/* --- горизонтальный режим: iPhone landscape, ограниченная высота.
+   Вертикальная вёрстка этим блоком не затрагивается. --- */
+@media (orientation:landscape) and (max-height:500px){
+  #app{width:100%;padding-left:max(6px,env(safe-area-inset-left));
+    padding-right:max(6px,env(safe-area-inset-right));
+    padding-top:env(safe-area-inset-top)}
+  header{height:38px;padding:0 2px}
+  .brand{font-size:14px;letter-spacing:1.8px}
+  .brand .logosym{width:29px;height:28px}
+  .headavatar{width:34px;height:34px;font-size:18px}
+  .balancepill{padding:5px 10px;font-size:12.5px}
+  body.in-game header{height:36px}
+  body.in-game .brand{font-size:13px}
+  body.in-game .brand .logosym{width:26px;height:25px}
+  .topbtn{padding:5px 10px;font-size:12px;min-height:30px}
+  /* хаб в landscape: контент шире, навигация компактнее, всё скроллится */
+  .hubsection{width:min(100%,980px);padding:6px 10px 84px}
+  .hero-card{padding:16px 20px 15px}
+  .hero-card h1{font-size:44px;margin-top:8px}
+  .hero-sub{max-width:56%}
+  .hero-fan{top:34px}
+  .hero-summary{margin-top:11px}
+  .hero-actions{margin-top:13px}
+  .hero-actions .playbtn,.ghostbtn{padding:12px 10px}
+  .sectitle{margin:16px 2px 9px}
+  #hubNav{padding-top:5px}
+  .navbtn{flex-direction:row;justify-content:center;gap:7px;padding:6px 4px;font-size:12.5px}
+  .navbtn svg{width:20px;height:20px}
+  #storegrid{grid-template-columns:repeat(4,1fr);padding-bottom:84px}
+  .storehead{padding-bottom:6px}
+  .storecats{padding-bottom:7px}
+  .catbtn{padding:7px 13px}
+  .durak-panel{padding:2px 16px 14px}
+  .lobby h2{margin:8px 2px 5px}
+  .modecard{min-height:74px;padding:10px 12px}
+  .countbtn,.speedbtn,.throwbtn,.finishbtn,.pacebtn{min-height:42px;height:auto}
+  .deckbtn{height:44px}
+  /* игровой стол: соперники компактной строкой, центр свободен */
+  #game{gap:0}
+  #table{inset:76px 2px 2px;border-radius:24px}
+  .seat{width:86px}
+  .avatarwrap,.avatar{width:36px;height:36px}
+  .avatar{font-size:20px;border-width:2px}
+  .handcount{margin-top:-9px;padding:1px 7px 1px 5px;gap:4px}
+  .seat .fanbacks i{width:11px;height:15px;margin-left:-7px}
+  .handnum{font-size:13.5px}
+  .handcount.outstatus{font-size:10.5px;padding:3px 8px}
+  .seat .name{font-size:11.5px;max-width:86px;margin-top:1px}
+  .seat .role{min-height:10px;font-size:8px}
+  .timernum{min-width:21px;height:21px;font-size:11px;top:-6px;left:-8px}
+  #tablecards{width:min(62%,620px);gap:6px 12px;transform:translate(calc(-50% + 26px),-50%)}
+  .attackpair{width:58px;height:76px}
+  #tablecards .card{width:50px;height:68px}
+  #tablecards .card .corner .r{font-size:16px}
+  #tablecards .card .corner .s{font-size:13px}
+  #tablecards .card .pip{font-size:29px}
+  .card.cover{left:11px;top:8px}
+  .zone.left{left:24px}
+  .zone{width:62px}
+  .deckstack,.deckempty{width:44px;height:62px}
+  .deckempty{font-size:30px}
+  .trumpunder{width:39px;height:56px;left:-22px;top:4px}
+  .trumpunder .corner .r{font-size:14px}
+  .trumpunder .pip{font-size:20px}
+  .zone.right{right:8px;bottom:8px;width:48px}
+  .discardpile{width:36px;height:51px}
+  .zone .zlabel{font-size:9.5px;margin-top:4px}
+  .zone .zlabel .tsuit{font-size:16px}
+  #banner{top:9px;font-size:13px;padding:6px 14px;max-width:72%}
+  #message{bottom:6px;font-size:11.5px;width:min(58%,520px)}
+  #hint{bottom:30px;font-size:12.5px;padding:6px 13px}
+  #controls{height:46px;min-height:46px;padding:2px 60px 0 8px;gap:8px}
+  .action{height:40px;font-size:14.5px;padding:0 14px}
+  #stickerBtn{width:42px;height:42px;right:6px}
+  #stickerBtn .sticker-art{width:35px;height:35px}
+  #stickerPanel{right:6px;bottom:6px;width:min(264px,calc(100% - 12px));
+    padding:8px 10px 10px;max-height:calc(100dvh - 96px);overflow-y:auto}
+  .sticker-head{margin-bottom:5px}
+  .sticker-title small{display:none}
+  .sticker-grid{gap:4px}
+  .sticker-bubble{width:50px}
+  .sticker-bubble .sticker-art{width:48px;height:48px}
+  .sticker-bubble.human{width:56px}
+  .sticker-bubble.human .sticker-art{width:54px;height:54px}
+  #handwrap{padding:0 2px 8px}
+  #me{width:50px;padding-bottom:4px}
+  #me .avatarwrap,#me .avatar{width:36px;height:36px}
+  #me .avatar{font-size:20px}
+  #me .name{font-size:11.5px}
+  #hand{min-height:80px;padding:12px 10px 4px 2px}
+  #hand .card{width:52px;min-width:38px;border-radius:8px}
+  #hand .card .corner .r{font-size:17px}
+  #hand .card .corner .s{font-size:14px}
+  #hand .card .pip{font-size:33px}
+  #hand .card.selected{transform:rotate(var(--rot,0deg)) translateY(-14px) scale(1.05)}
+  #toast{bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.in-game #toast{bottom:calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .dialog{padding:18px 20px}
+  .dialog .trophy{font-size:38px}
+  .dialog h2{font-size:23px;margin:7px 0 4px}
+  .dialog .playbtn{margin-top:13px;padding:12px}
+}
 </style>
 </head>
 <body>
@@ -1117,7 +1243,17 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
         <button class="throwbtn sel" data-throw="all">Все игроки</button>
         <button class="throwbtn" data-throw="neighbors">Только соседи</button>
       </div>
-      <h2>СКОРОСТЬ ИГРЫ</h2>
+      <h2>ЗАВЕРШЕНИЕ ПАРТИИ</h2>
+      <div class="finishes" id="finishes">
+        <button class="finishbtn sel" data-finish="classic">Классика<small>без ничьей: места по порядку выхода</small></button>
+        <button class="finishbtn" data-finish="draw">Ничья<small>одновременный выход — общее место</small></button>
+      </div>
+      <h2>СКОРОСТЬ ПАРТИИ · ТАЙМЕР ХОДА</h2>
+      <div class="paces" id="paces">
+        <button class="pacebtn sel" data-pace="30">Обычная<small>30 секунд на ход</small></button>
+        <button class="pacebtn" data-pace="15">Быстрая<small>15 секунд на ход</small></button>
+      </div>
+      <h2>СКОРОСТЬ БОТОВ</h2>
       <div class="speeds" id="speeds">
         <button class="speedbtn sel" data-speed="calm">Спокойная</button>
         <button class="speedbtn" data-speed="normal">Обычная</button>
@@ -1127,7 +1263,7 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
         <button class="playbtn" id="start">▶ ИГРАТЬ С БОТАМИ</button>
         <button class="onlinebtn" disabled aria-disabled="true" title="Онлайн-режим появится позже">🌐 ОНЛАЙН — СКОРО</button>
       </div>
-      <div class="hint">Коснись карты, чтобы выбрать, ещё раз — чтобы сходить. Или свайпни карту вверх.<br>На ход — 30 секунд, через 10 секунд появится подсказка. Подкидывать можно во время защиты, после отбития и после взятия — по кругу.</div>
+      <div class="hint" id="lobbyHint">Коснись карты, чтобы выбрать, ещё раз — чтобы сходить. Или свайпни карту вверх.<br>На ход — 30 секунд, через 10 секунд появится подсказка. Подкидывать можно во время защиты, после отбития и после взятия — по кругу.</div>
     </div>
   </div>
 
@@ -1233,13 +1369,15 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
     <button class="action" id="take">ВЗЯТЬ</button>
     <button class="action" id="beat">БИТО ✓</button>
     <button class="action" id="transfer">ПЕРЕВЕСТИ ↪</button>
+    <button class="action" id="groupAction" style="display:none">ЗАЙТИ</button>
+    <button class="action" id="undoAction" style="display:none" title="Отменить свой бросок, пока соперник не ответил">↩ ОТМЕНИТЬ</button>
     <button id="stickerBtn" aria-label="Открыть стикеры" aria-haspopup="true" aria-expanded="false" title="Стикеры"><span class="sticker-art" style="background-position:0% 0%" aria-hidden="true"></span><span class="cdbar" aria-hidden="true"></span></button>
   </div>
   <div id="handwrap">
     <div id="me"></div>
     <div id="hand"></div>
   </div>
-  <div class="footer">Коснись карты — выбор, ещё раз — ход. Свайп вверх — тоже ход.</div>
+  <div class="footer">Коснись карты — выбор, ещё раз — ход. Несколько карт одного достоинства — выдели и нажми кнопку действия. Свайп вверх — тоже ход.</div>
 </section>
 <nav id="hubNav" aria-label="Разделы QVZR GAMES">
   <button class="navbtn active" data-nav="home" aria-current="page">
@@ -1319,10 +1457,15 @@ const SPEEDS={
   normal:{think:[1400,1800],afterCard:800,roundEnd:1750,flash:2200,cardAnim:480,bannerAnim:460},
   fast:{think:[900,1200],afterCard:550,roundEnd:1100,flash:1600,cardAnim:420,bannerAnim:400}
 };
-let state=null,selected=null,botTimer=null,paceTimer=null,flashTimer=null,inputLocked=false;
+let state=null,selectedIds=[],botTimer=null,paceTimer=null,flashTimer=null,inputLocked=false;
+let undoSnapshot=null; /* снимок перед карточной action человека: отмена до ответа соперника */
 let surrenderConfirmOpen=false,surrenderActionSeq=0;
-let chosenMode='throw',chosenCount=3,chosenSpeed='calm',chosenThrowMode='all',chosenDeckSize=36,lastBanner='',freshCardId=null,gameSeq=0;
-const TURN_SECONDS=30,HINT_AFTER_SECONDS=10,TIMER_CIRC=2*Math.PI*29;
+let chosenMode='throw',chosenCount=3,chosenSpeed='calm',chosenThrowMode='all',chosenDeckSize=36,lastBanner='',freshCardIds=[],gameSeq=0;
+let chosenFinishMode='classic',chosenTurnSeconds=30;
+const TIMER_CIRC=2*Math.PI*29;
+/* Скорость партии (таймер хода человека) — отдельная настройка от темпа ботов. */
+function turnSeconds(){return state&&state.turnSeconds?state.turnSeconds:chosenTurnSeconds}
+function hintAfterSeconds(){return turnSeconds()===15?5:10}
 let turnInterval=null,turnDeadline=0,hintShown=false,hintCardId=null,hintText='',hintAction=null;
 
 /* ---------- QVC, магазин и сохранения (localStorage) ---------- */
@@ -1420,7 +1563,8 @@ function defaultSave(){
   return {version:SAVE_VERSION,balance:STARTER_QVC,starterGranted:true,
     lastDailyBonus:null,rewardedGameIds:[],owned,equipped,
     stats:{games:0,wins:0,losses:0,draws:0,earned:0},
-    settings:{mode:'throw',count:3,speed:'calm',throwMode:'all',deckSize:36,stickers:true}};
+    settings:{mode:'throw',count:3,speed:'calm',throwMode:'all',deckSize:36,stickers:true,
+      finishMode:'classic',turnSeconds:30}};
 }
 /* Безопасная миграция: валидные данные сохраняются, битые поля заменяются
    значениями по умолчанию. Стартовые 100 QVC начисляются только новому
@@ -1453,6 +1597,10 @@ function normalizeSave(raw){
     save.settings.count=Math.min(save.settings.count,maxPlayersForDeck(save.settings.deckSize));
     /* Стикеры добавлены позже: у старых сохранений поля нет — включены. */
     if(typeof s.stickers==='boolean')save.settings.stickers=s.stickers;
+    /* Завершение и скорость партии добавлены в Stage 1: у старых
+       сохранений полей нет — Классика и 30 секунд по умолчанию. */
+    if(s.finishMode==='classic'||s.finishMode==='draw')save.settings.finishMode=s.finishMode;
+    if(s.turnSeconds===15||s.turnSeconds===30)save.settings.turnSeconds=s.turnSeconds;
   }
   /* Статистика добавлена позже: у старых сохранений её нет — честные нули,
      баланс, покупки и настройки при этом не трогаем. */
@@ -1475,7 +1623,8 @@ function persistSave(){storageSet(JSON.stringify(save))}
 function saveSettings(){
   save.settings={mode:chosenMode,count:chosenCount,speed:chosenSpeed,
     throwMode:chosenThrowMode,deckSize:chosenDeckSize,
-    stickers:save.settings.stickers!==false};
+    stickers:save.settings.stickers!==false,
+    finishMode:chosenFinishMode,turnSeconds:chosenTurnSeconds};
   persistSave();
 }
 /* ---------- QVZR STICKERS ----------
@@ -2004,10 +2153,10 @@ function clearTimers(){
   botTimer=null;paceTimer=null;flashTimer=null;stopTurnTimer();
   resetStickerState();
 }
-/* ---------- таймер хода: 30 секунд, подсказка через 10 ---------- */
+/* ---------- таймер хода: 30 или 15 секунд, подсказка через 10 или 5 ---------- */
 function remainingSeconds(){
   if(!state||state.finished||state.resolving||!turnDeadline)return null;
-  return Math.max(0,Math.min(TURN_SECONDS,(turnDeadline-Date.now())/1000));
+  return Math.max(0,Math.min(turnSeconds(),(turnDeadline-Date.now())/1000));
 }
 function updateTimerUI(){
   const rem=remainingSeconds(),num=rem===null?'—':String(Math.ceil(rem)),urgent=rem!==null&&rem<=5;
@@ -2019,7 +2168,7 @@ function updateTimerUI(){
   document.querySelectorAll('[data-timer-ring]').forEach(el=>{
     el.classList.toggle('urgent',urgent);
     const arc=el.querySelector('.arc');
-    if(arc)arc.style.strokeDashoffset=String(TIMER_CIRC*(1-(rem===null?0:rem/TURN_SECONDS)));
+    if(arc)arc.style.strokeDashoffset=String(TIMER_CIRC*(1-(rem===null?0:rem/turnSeconds())));
   });
 }
 function updateHintUI(){
@@ -2039,7 +2188,7 @@ function stopTurnTimer(){
 function startTurnTimer(delayMs){
   clearInterval(turnInterval);turnInterval=null;resetHint();updateHintUI();
   if(!state||state.finished||state.resolving){turnDeadline=0;updateTimerUI();return}
-  turnDeadline=Date.now()+(delayMs||0)+TURN_SECONDS*1000;
+  turnDeadline=Date.now()+(delayMs||0)+turnSeconds()*1000;
   updateTimerUI();
   const seq=gameSeq;
   turnInterval=setInterval(()=>tickTurnTimer(seq),200);
@@ -2050,15 +2199,15 @@ function tickTurnTimer(seq){
   const rem=remainingSeconds();
   updateTimerUI();
   if(rem===null)return;
-  if(activeIndex()===0&&!hintShown&&rem<=TURN_SECONDS-HINT_AFTER_SECONDS)showHint();
+  if(activeIndex()===0&&!hintShown&&rem<=turnSeconds()-hintAfterSeconds())showHint();
   if(rem<=0)handleTurnTimeout();
 }
 function timerHTML(){
-  const rem=remainingSeconds(),shown=rem===null?TURN_SECONDS:rem,urgent=shown<=5;
+  const rem=remainingSeconds(),shown=rem===null?turnSeconds():rem,urgent=shown<=5;
   return '<svg class="timerring'+(urgent?' urgent':'')+'" data-timer-ring viewBox="0 0 64 64" aria-hidden="true">'+
     '<circle class="track" cx="32" cy="32" r="29"></circle>'+
     '<circle class="arc" cx="32" cy="32" r="29" style="stroke-dasharray:'+TIMER_CIRC.toFixed(1)+
-    ';stroke-dashoffset:'+(TIMER_CIRC*(1-shown/TURN_SECONDS)).toFixed(1)+'"></circle></svg>'+
+    ';stroke-dashoffset:'+(TIMER_CIRC*(1-shown/turnSeconds())).toFixed(1)+'"></circle></svg>'+
     '<div class="timernum'+(urgent?' urgent':'')+'" data-timer-num>'+Math.ceil(shown)+'</div>';
 }
 function cardLabel(card){return card.rank+card.suit}
@@ -2104,10 +2253,11 @@ function handleTurnTimeout(){
   if(state.phase==='throw'){doPassThrow(player,true);return}
   /* первая атака: автоматически младшей допустимой картой, предпочтительно не козырем */
   const card=botChooseAttack(player);
-  if(card&&dispatchAction({type:'attack',player,cardId:card.id})){
+  if(card&&dispatchAction({type:'attack',player,cardId:card.id,auto:true})){
     flash('Время вышло! ⏱');render();return;
   }
   if(checkAndPresentGameEnd())return;
+  undoSnapshot=null;
   state.attacker=next(player);state.defender=next(state.attacker);
   state.taking=false;state.defenseStarted=false;state.throwTurn=null;state.throwPasses=0;
   refreshRoundLimit();
@@ -2224,6 +2374,8 @@ function createInitialState(options){
      не больше руки защитника в начале раунда. */
   const defenderStartCount=players[defender].hand.length;
   return {mode:options.mode,speed:options.speed,throwMode:options.throwMode||'all',
+    finishMode:options.finishMode==='draw'?'draw':'classic',
+    turnSeconds:options.turnSeconds===15?15:30,
     deckSize,gameId:options.gameId||newGameId(),rewardAmount:null,
     players,deck,trump,trumpCard,
     attacker:first,defender,table:[],phase:'attack',
@@ -2240,9 +2392,10 @@ function createInitialState(options){
 }
 
 function startGame(){
-  gameSeq++;clearTimers();inputLocked=false;selected=null;freshCardId=null;lastBanner='';
+  gameSeq++;clearTimers();inputLocked=false;selectedIds=[];undoSnapshot=null;freshCardIds=[];lastBanner='';
   state=createInitialState({mode:chosenMode,count:chosenCount,speed:chosenSpeed,
-    throwMode:chosenThrowMode,deckSize:chosenDeckSize,gameId:newGameId()});
+    throwMode:chosenThrowMode,deckSize:chosenDeckSize,gameId:newGameId(),
+    finishMode:chosenFinishMode,turnSeconds:chosenTurnSeconds});
   setSpeedVisual(state.speed);
   HUB_SECTIONS.forEach(id=>$(id).classList.remove('active'));
   document.body.classList.add('in-game');
@@ -2270,20 +2423,87 @@ function canAdd(card){
   if(state.table.length===0)return true;
   return tableRanks().includes(card.rank);
 }
-function canTransfer(card,player){
+/* ---------- групповые действия: несколько карт одного достоинства ----------
+   Единая атомарная проверка ВСЕХ ограничений до применения: если хоть
+   одна карта недопустима, действие отклоняется целиком, частичного
+   применения нет и обход лимитов пачкой невозможен. */
+function sameRankCards(cards){
+  return cards.length>0&&cards.every(c=>c.rank===cards[0].rank);
+}
+function canTransferGroup(cards,player){
   if(state.mode!=='transfer'||state.phase!=='defend'||state.defender!==player)return false;
   /* Перевод — только до того, как защитник начал отбиваться. Подкидывание
      во время защиты перевод задним числом не открывает. */
   if(state.defenseStarted||state.taking)return false;
   if(state.table.some(p=>p.defense)||!state.table.length)return false;
-  if(!state.table.every(p=>p.attack.rank===card.rank))return false;
-  if(state.table.length+1>roundCap())return false;
-  /* Переводить можно только на следующего активного игрока, и только если
-     у него хватит карт отбить все атакующие карты после перевода.
-     На пустую руку перевод запрещён: пустая рука не пройдёт эту проверку,
-     а выбывший игрок (пустая рука при пустой колоде) пропускается next(). */
+  if(!sameRankCards(cards))return false;
+  if(!state.table.every(p=>p.attack.rank===cards[0].rank))return false;
+  /* Весь комплект входит в кап 5/6, и следующий защитник физически может
+     принять все атакующие карты после перевода, включая добавляемые. */
+  if(state.table.length+cards.length>roundCap())return false;
   const target=next(player);
-  return target!==player&&state.players[target].hand.length>=state.table.length+1;
+  return target!==player&&
+    state.players[target].hand.length>=state.table.length+cards.length;
+}
+function canTransfer(card,player){return canTransferGroup([card],player)}
+/* Проверка карточной action целиком (attack/throw/transfer — пачка одного
+   достоинства, defend — одна карта). Возвращает true только если действие
+   применимо полностью в текущем состоянии. */
+function validateCardAction(type,player,cards){
+  if(!state||state.finished||state.resolving)return false;
+  if(!state.players[player]||!cards||!cards.length)return false;
+  const hand=state.players[player].hand;
+  const ids=cards.map(c=>c.id);
+  if(new Set(ids).size!==ids.length)return false;
+  if(!cards.every(c=>hand.some(h=>h.id===c.id)))return false;
+  if(type==='defend'){
+    if(cards.length!==1||state.phase!=='defend'||state.defender!==player)return false;
+    return state.table.some(pair=>!pair.defense&&beats(pair.attack,cards[0]));
+  }
+  if(!sameRankCards(cards))return false;
+  if(type==='attack'){
+    if(state.phase!=='attack'||state.attacker!==player)return false;
+    /* Заход пачкой: лимит первого отбоя 5/6 и рука защитника уже учтены
+       в roundLimit; достоинство — любое при пустом столе. */
+    if(state.table.length+cards.length>state.roundLimit)return false;
+    return state.table.length===0||tableRanks().includes(cards[0].rank);
+  }
+  if(type==='throw'){
+    if(state.phase!=='throw'||player!==state.throwTurn)return false;
+    /* Очередь и режим «соседи/все»: подкидывает только вправе подкидывающий. */
+    if(!eligibleThrowers().includes(player))return false;
+    if(state.table.length+cards.length>state.roundLimit)return false;
+    return tableRanks().includes(cards[0].rank);
+  }
+  if(type==='transfer')return canTransferGroup(cards,player);
+  return false;
+}
+/* Сколько карт этого достоинства человек может сыграть пачкой прямо сейчас
+   (0 — групповое действие недоступно, 1 — только одиночный ход). */
+function humanGroupLimit(card){
+  if(!state||state.finished||state.resolving)return 0;
+  if(state.phase==='attack'&&state.attacker===0)
+    return Math.max(0,state.roundLimit-state.table.length);
+  if(state.phase==='throw'&&state.throwTurn===0){
+    if(!tableRanks().includes(card.rank))return 0;
+    return Math.max(0,state.roundLimit-state.table.length);
+  }
+  if(state.phase==='defend'&&state.defender===0&&state.mode==='transfer'&&
+     !state.defenseStarted&&!state.taking&&state.table.length&&
+     !state.table.some(pair=>pair.defense)&&
+     state.table.every(pair=>pair.attack.rank===card.rank)){
+    const target=next(0);
+    if(target===0)return 0;
+    return Math.max(0,Math.min(roundCap(),state.players[target].hand.length)-
+      state.table.length);
+  }
+  return 0;
+}
+function humanGroupType(){
+  if(state.phase==='attack'&&state.attacker===0)return 'attack';
+  if(state.phase==='throw'&&state.throwTurn===0)return 'throw';
+  if(state.phase==='defend'&&state.defender===0)return 'transfer';
+  return null;
 }
 function flash(text,duration){
   state.flash=text;clearTimeout(flashTimer);
@@ -2298,17 +2518,18 @@ function removeFromHand(card,player){
   if(index<0)return false;
   hand.splice(index,1);return true;
 }
-function applyAttack(card,player){
-  if(state.finished||state.resolving||state.phase!=='attack'||state.attacker!==player)return false;
-  if(!canAdd(card)||!removeFromHand(card,player))return false;
-  state.table.push({attack:card,defense:null});
+function cardsLabel(cards){return cards.map(c=>c.rank+c.suit).join(' ')}
+function applyAttack(cards,player){
+  if(!validateCardAction('attack',player,cards))return false;
+  cards.forEach(card=>removeFromHand(card,player));
+  cards.forEach(card=>state.table.push({attack:card,defense:null}));
   state.defenseStarted=false;state.taking=false;
   state.phase='throw';beginThrowCircle();
-  state.message=state.players[player].name+(player===0?' ходите: ':' ходит: ')+card.rank+card.suit;
+  state.message=state.players[player].name+(player===0?' ходите: ':' ходит: ')+cardsLabel(cards);
   return true;
 }
 function applyDefend(card,player){
-  if(state.finished||state.resolving||state.phase!=='defend'||state.defender!==player)return false;
+  if(!validateCardAction('defend',player,[card]))return false;
   /* Защитник сам выбирает, какую неотбитую карту крыть: карта применима,
      если бьёт хотя бы одну из них; кроется сильнейшая из доступных ей. */
   const candidates=state.table.filter(p=>!p.defense&&beats(p.attack,card));
@@ -2323,28 +2544,27 @@ function applyDefend(card,player){
   state.phase='throw';beginThrowCircle();
   return true;
 }
-function applyThrow(card,player){
-  if(state.finished||state.resolving||state.phase!=='throw'||player!==state.throwTurn)return false;
-  /* canAdd: лимит раунда и достоинство любой карты захода — атакующей
-     или защитной (tableRanks учитывает обе). */
-  if(!canAdd(card)||!removeFromHand(card,player))return false;
-  state.table.push({attack:card,defense:null});
+function applyThrow(cards,player){
+  if(!validateCardAction('throw',player,cards))return false;
+  cards.forEach(card=>removeFromHand(card,player));
+  cards.forEach(card=>state.table.push({attack:card,defense:null}));
   state.message=state.players[player].name+(player===0?' подкидываете ':' подкидывает ')+
-    (state.taking?'в догонку: ':'')+card.rank+card.suit;
-  /* Круг продолжается со следующего возможного подкидывающего: новая карта
-     может открыть новые достоинства, поэтому пропуски сбрасываются. Если
+    (state.taking?'в догонку: ':'')+cardsLabel(cards);
+  /* Круг продолжается со следующего возможного подкидывающего: новые карты
+     могут открыть новые достоинства, поэтому пропуски сбрасываются. Если
      подкинуть больше некому (лимит/достоинства), throwTurn=null. */
   state.throwPasses=0;
   state.throwTurn=nextPossibleThrowerAfter(player);
   return true;
 }
-function applyTransfer(card,player){
-  if(state.finished||state.resolving||!canTransfer(card,player))return false;
+function applyTransfer(cards,player){
+  if(!validateCardAction('transfer',player,cards))return false;
   const target=next(player);
-  if(!removeFromHand(card,player))return false;
-  state.table.push({attack:card,defense:null});state.defender=target;
+  cards.forEach(card=>removeFromHand(card,player));
+  cards.forEach(card=>state.table.push({attack:card,defense:null}));
+  state.defender=target;
   /* Новый защитник: лимит пересчитывается по его руке в момент перевода.
-     Уже лежащие атакующие карты входят в этот лимит (canTransfer гарантирует,
+     Уже лежащие атакующие карты входят в этот лимит (проверка гарантирует,
      что карт у него не меньше, чем атакующих карт после перевода), поэтому
      общее число атак не превысит min(кап 5/6, карт у нового защитника) —
      ровно столько, сколько он физически может отбить. Повторный перевод
@@ -2353,7 +2573,7 @@ function applyTransfer(card,player){
   refreshRoundLimit();
   state.phase='throw';beginThrowCircle();
   state.message=state.players[player].name+(player===0?' переводите':' переводит')+
-    ' на игрока '+state.players[target].name;
+    (cards.length>1?' '+cardsLabel(cards):'')+' на игрока '+state.players[target].name;
   return true;
 }
 function drawCards(attacker,defender){
@@ -2382,8 +2602,12 @@ function drawCards(attacker,defender){
    карты со стола к нему не вернутся.
    Места: вышедшие получают лучшие свободные места в порядке выхода
    (finishOrder), сдавшийся — худшее свободное место, последний
-   оставшийся участник — оставшееся место. Одновременный выход
-   нескольких в конце — ничья с общим местом, как раньше. */
+   оставшийся участник — оставшееся место. Завершение зависит от
+   настройки стола: «Ничья» — одновременный выход последних игроков
+   даёт общее место и ничью; «Классика» (по умолчанию) — ничьей нет,
+   места распределяются по порядку выхода внутри захода (атакующий,
+   избавившийся от карт раньше защитника, получает место выше),
+   последний по этому порядку получает последнее место и поражение. */
 function hasFinishedParticipation(i){
   const p=state.players[i];
   return !!p&&(p.place!=null||p.surrendered);
@@ -2465,9 +2689,10 @@ function finalizeGame(options){
 }
 /* Единственное исключение из немедленного финала: защитник остался один,
    но может отбиться всеми своими картами, а остальные уже без карт.
-   Тогда одновременный выход и ничья ещё возможны по существующим
-   правилам, поэтому даём ему защититься. Если отбиться всеми картами
-   нельзя или карт останется лишних — финал немедленный, без защиты. */
+   Даём ему защититься в обоих вариантах завершения: в «Ничьей» это
+   одновременный выход с общим местом, в «Классике» — места по порядку
+   выхода внутри захода (защитник последним). Если отбиться всеми
+   картами нельзя или карт останется лишних — финал немедленный. */
 function canDefenderShedAllCards(i){
   if(i!==state.defender||state.taking||state.table.length===0)return false;
   const open=state.table.filter(pair=>!pair.defense).map(pair=>pair.attack);
@@ -2502,6 +2727,12 @@ function checkGameEnd(options){
     .sort(byExitOrder);
   const active=state.players.map((p,i)=>i).filter(isActiveParticipant);
   if(active.length>=2){
+    /* Заход ещё идёт: места вышедших в нём не фиксируем до его конца,
+       иначе одновременный выход троих в финале распался бы на «первый
+       уже с местом» и остальных. Места назначатся при разрешении
+       захода (resolveRound) или когда активных останется не больше
+       одного — тогда порядок выхода внутри захода известен целиком. */
+    if(state.table.length>0)return false;
     candidates.forEach(i=>assignPlace(i,nextAvailablePlace(),'out'));
     return false;
   }
@@ -2523,11 +2754,25 @@ function checkGameEnd(options){
       loserIndex:surrenderedIndex>=0?surrenderedIndex:only});
   }
   if(candidates.length>=2){
-    const tiePlace=nextAvailablePlace();
-    candidates.forEach(i=>assignPlace(i,tiePlace,'draw'));
-    if(surrenderedIndex>=0)
-      return finalizeGame({draw:false,reason:'surrender',loserIndex:surrenderedIndex});
-    return finalizeGame({draw:true,reason:'draw',loserIndex:null});
+    if(state.finishMode==='draw'){
+      /* «Ничья»: одновременный выход — общее место, ничья, награда как
+         за победу (+15) и статистика draws. */
+      const tiePlace=nextAvailablePlace();
+      candidates.forEach(i=>assignPlace(i,tiePlace,'draw'));
+      if(surrenderedIndex>=0)
+        return finalizeGame({draw:false,reason:'surrender',loserIndex:surrenderedIndex});
+      return finalizeGame({draw:true,reason:'draw',loserIndex:null});
+    }
+    /* «Классика»: ничьей нет. Места — строго по порядку выхода внутри
+       захода (emptySeq: атакующий раньше подкидывающего, защитник
+       последним), последний по порядку — последнее место и поражение,
+       статистика без draws. */
+    candidates.forEach((i,idx)=>assignPlace(i,nextAvailablePlace(),
+      idx===candidates.length-1&&surrenderedIndex<0?'last':'out'));
+    const lastOut=candidates[candidates.length-1];
+    return finalizeGame({draw:false,
+      reason:surrenderedIndex>=0?'surrender':'last',
+      loserIndex:surrenderedIndex>=0?surrenderedIndex:lastOut});
   }
   if(surrenderedIndex>=0)
     return finalizeGame({draw:false,reason:'surrender',loserIndex:surrenderedIndex});
@@ -2536,13 +2781,18 @@ function checkGameEnd(options){
     .filter(i=>state.players[i].place===maxPlace);
   if(lastPlayers.length===1&&state.players[lastPlayers[0]].finishStatus==='last')
     return finalizeGame({draw:false,reason:'last',loserIndex:lastPlayers[0]});
+  if(state.finishMode!=='draw'&&lastPlayers.length>=1){
+    /* Классика не завершается ничьей ни в одной ветке. */
+    const loser=lastPlayers[lastPlayers.length-1];
+    return finalizeGame({draw:false,reason:'last',loserIndex:loser});
+  }
   return finalizeGame({draw:true,reason:'draw',loserIndex:null});
 }
 function updateFinished(){return checkGameEnd()}
 function stopTimersForFinish(){
   clearTimeout(botTimer);clearTimeout(paceTimer);clearTimeout(flashTimer);
   botTimer=null;paceTimer=null;flashTimer=null;
-  stopTurnTimer();inputLocked=false;selected=null;freshCardId=null;
+  stopTurnTimer();inputLocked=false;selectedIds=[];freshCardIds=[];undoSnapshot=null;
   closeStickerPanel();closeSurrenderConfirm(false);
   if(state){state.flash='';state.resolving=false;state.pendingDefended=null}
 }
@@ -2677,8 +2927,9 @@ function queueNextTurn(){
   paceTimer=setTimeout(run,pace().afterCard);
 }
 function finishRound(defended){
+  undoSnapshot=null; /* раунд завершён — отмена броска недоступна */
   resolveRound(defended);
-  inputLocked=false;selected=null;freshCardId=null;
+  inputLocked=false;selectedIds=[];freshCardIds=[];
   if(state.finished){presentFinishedGame();return}
   startTurnTimer(0);
   render();updateTimerUI();updateHintUI();
@@ -2693,7 +2944,8 @@ function requestRoundEnd(defended,player,timedOut){
   }else if(state.phase!=='throw'||!state.taking||state.throwTurn!==null||
            state.defender!==player||state.table.length===0)return false;
 
-  state.resolving=true;state.pendingDefended=defended;selected=null;inputLocked=true;
+  undoSnapshot=null; /* бито/взятие завершает раунд — отмена недоступна */
+  state.resolving=true;state.pendingDefended=defended;selectedIds=[];inputLocked=true;
   stopTurnTimer();
   const endText=defended?'Бито! ✓':(player===0?'Вы берёте карты':state.players[player].name+' берёт карты');
   flash(timedOut?'Время вышло! ⏱ '+endText:endText,pace().roundEnd);
@@ -2718,7 +2970,7 @@ function requestRoundEnd(defended,player,timedOut){
    если все карты отбиты — «Бито»; иначе защита продолжается. */
 function completeThrowCircle(timedOut){
   if(!state||state.finished||state.resolving||state.phase!=='throw'||state.throwTurn!==null)return false;
-  selected=null;
+  selectedIds=[];
   if(checkAndPresentGameEnd())return true;
   if(state.taking)return requestRoundEnd(false,state.defender,timedOut);
   if(state.table.length&&state.table.every(pair=>pair.defense))
@@ -2735,9 +2987,10 @@ function completeThrowCircle(timedOut){
    подкидывающих; полный круг пропусков завершает круг подкидывания. */
 function doPassThrow(player,timedOut){
   if(!state||state.finished||state.resolving||state.phase!=='throw'||player!==state.throwTurn)return false;
+  undoSnapshot=null; /* пропуск соперника — ответ; свой пропуск закрывает окно отмены */
   const possible=possibleThrowers();
   state.throwPasses=(state.throwPasses||0)+1;
-  selected=null;
+  selectedIds=[];
   if(possible.length===0||state.throwPasses>=possible.length){
     state.throwTurn=null;
     return completeThrowCircle(timedOut);
@@ -2757,7 +3010,8 @@ function beginTake(player,timedOut){
   if(!state||state.finished||state.resolving||state.phase!=='defend'||
      state.defender!==player||state.table.length===0)return false;
   if(checkAndPresentGameEnd({force:true}))return true;
-  state.taking=true;state.phase='throw';selected=null;
+  undoSnapshot=null; /* взятие закрывает окно отмены броска */
+  state.taking=true;state.phase='throw';selectedIds=[];
   beginThrowCircle();
   const who=player===0?'Вы берёте карты':state.players[player].name+' берёт карты';
   state.message=state.throwTurn===0
@@ -2771,6 +3025,34 @@ function beginTake(player,timedOut){
   queueNextTurn();
   return true;
 }
+/* ---------- отмена случайного броска ----------
+   Снимок точного состояния перед карточной action человека (атака,
+   подкидывание, перевод, защита — в том числе пачкой). Отмена доступна
+   только пока ни один соперник не ответил действием и раунд не завершён:
+   любой ответ бота, взятие, бито, сдача и конец партии снимок сбрасывают.
+   Отмена восстанавливает руки, стол, очередь, места и флаги, отменяет
+   запланированные ходы ботов и запускает таймер хода заново. Повторная
+   отмена того же броска невозможна: снимок потребляется. */
+function canUndo(){
+  return !!undoSnapshot&&!!state&&!state.finished&&!state.resolving&&
+    state.gameId===undoSnapshot.gameId;
+}
+function undoLastHumanAction(){
+  if(!canUndo()||surrenderConfirmOpen)return false;
+  const snap=undoSnapshot;undoSnapshot=null;
+  gameSeq++; /* инвалидирует запланированные ходы ботов и вспышки */
+  clearTimeout(botTimer);clearTimeout(paceTimer);clearTimeout(flashTimer);
+  botTimer=null;paceTimer=null;flashTimer=null;
+  clearTimeout(pendingBotStickerTimer);pendingBotStickerTimer=null;
+  state=snap.state;
+  selectedIds=snap.cardIds.slice();
+  freshCardIds=[];lastBanner='';inputLocked=false;
+  closeStickerPanel();
+  state.message='Бросок отменён. Выберите карту заново.';
+  startTurnTimer(0);
+  render();updateTimerUI();updateHintUI();
+  return true;
+}
 function dispatchAction(action){
   if(!state||!action)return false;
   /* Сдача доступна в любой фазе и не ждёт очередь/анимацию, но повторная
@@ -2781,33 +3063,49 @@ function dispatchAction(action){
   if(action.type==='beat')return requestRoundEnd(true,action.player);
   if(action.type==='passThrow')return doPassThrow(action.player,false);
   if(!state.players[action.player])return false;
-  const card=state.players[action.player].hand.find(c=>c.id===action.cardId);
-  if(!card)return false;
+  /* Групповое действие: массив карт одного достоинства (cardIds);
+     одиночный ход — тот же путь с одной картой (cardId). */
+  const cardIds=action.cardIds&&action.cardIds.length?action.cardIds:[action.cardId];
+  const cards=cardIds.map(id=>state.players[action.player].hand.find(c=>c.id===id));
+  if(cards.some(c=>!c))return false;
+  /* Атомарная проверка всех ограничений до применения: недопустимая
+     пачка отклоняется целиком, состояние не меняется. */
+  if(!validateCardAction(action.type,action.player,cards))return false;
   const beforeTaking=state.taking,beforeAttacker=state.attacker;
+  /* Снимок для отмены — только перед собственным броском человека,
+     не перед автоматическим ходом по таймеру. */
+  let snapshot=null;
+  if(action.player===0&&!action.auto){
+    const cloned=JSON.parse(JSON.stringify(state));cloned.flash='';
+    snapshot={gameId:state.gameId,state:cloned,cardIds:cardIds.slice()};
+  }
   let ok=false;
-  if(action.type==='attack')ok=applyAttack(card,action.player);
-  else if(action.type==='defend')ok=applyDefend(card,action.player);
-  else if(action.type==='throw')ok=applyThrow(card,action.player);
-  else if(action.type==='transfer')ok=applyTransfer(card,action.player);
+  if(action.type==='attack')ok=applyAttack(cards,action.player);
+  else if(action.type==='defend')ok=applyDefend(cards[0],action.player);
+  else if(action.type==='throw')ok=applyThrow(cards,action.player);
+  else if(action.type==='transfer')ok=applyTransfer(cards,action.player);
   if(!ok)return false;
-  selected=null;freshCardId=card.id;
+  /* Бросок человека открывает окно отмены; ответ соперника и
+     автоматический ход его закрывают. */
+  undoSnapshot=snapshot;
+  selectedIds=[];freshCardIds=cardIds.slice();
   /* Немедленное завершение: остался один активный участник — партия
      окончена сейчас, без защиты, взятия и ожидания конца раунда. */
   if(checkAndPresentGameEnd())return true;
-  /* Каждое новое решение — новые 30 секунд и новый отсчёт до подсказки.
-     В том числе после каждого подкидывания таймер возвращается к 30. */
+  /* Каждое новое решение — полный таймер партии (15 или 30 секунд) и
+     новый отсчёт до подсказки, в том числе после каждого подкидывания. */
   startTurnTimer(pace().afterCard);
   if(action.type==='transfer')flash('Перевод! ↪');
   if(action.type==='throw')flash(state.players[action.player].name+
-    (action.player===0?' подкинули ':' подкинул ')+cardLabel(card));
+    (action.player===0?' подкинули ':' подкинул ')+cardsLabel(cards));
   /* Контекстные реакции ботов — только отображение, ход уже применён. */
   if(action.type==='transfer')
     maybeBotSticker('transfer',{player:action.player,target:state.defender});
   else if(action.type==='throw'&&(state.table.length>=4||beforeTaking))
     maybeBotSticker('throwMany',{player:action.player,defender:state.defender});
-  else if(action.type==='defend'&&(isTrump(card)||state.table.every(pair=>pair.defense)))
+  else if(action.type==='defend'&&(isTrump(cards[0])||state.table.every(pair=>pair.defense)))
     maybeBotSticker('defend',{player:action.player,attacker:beforeAttacker});
-  else if(action.type==='attack'&&isTrump(card)&&(card.rank==='K'||card.rank==='A'))
+  else if(action.type==='attack'&&cards.some(c=>isTrump(c)&&(c.rank==='K'||c.rank==='A')))
     maybeBotSticker('trumpAttack',{player:action.player,defender:state.defender});
   queueNextTurn();
   return true;
@@ -2996,12 +3294,12 @@ function render(){
   const tc=$('tablecards');tc.innerHTML='';
   state.table.forEach(pair=>{
     const wrap=document.createElement('div');
-    wrap.className='attackpair'+(pair.attack.id===freshCardId?' fresh':'');
+    wrap.className='attackpair'+(freshCardIds.includes(pair.attack.id)?' fresh':'');
     wrap.appendChild(renderCard(pair.attack));
     if(pair.defense){
       const cover=renderCard(pair.defense);
       cover.classList.add('cover');
-      if(pair.defense.id===freshCardId)cover.classList.add('fresh');
+      if(freshCardIds.includes(pair.defense.id))cover.classList.add('fresh');
       wrap.appendChild(cover);
     }
     tc.appendChild(wrap);
@@ -3029,6 +3327,9 @@ function render(){
   /* рука веером */
   const handEl=$('hand');handEl.innerHTML='';
   const hand=human.hand,n=hand.length,turn=canInteract();
+  selectedIds=selectedIds.filter(id=>hand.some(c=>c.id===id));
+  const selCards=hand.filter(c=>selectedIds.includes(c.id));
+  const selRank=selCards.length?selCards[0].rank:null;
   const overlap=n<=6?36:n<=9?42:n<=12?48:54;
   hand.forEach((card,i)=>{
     const el=renderCard(card);
@@ -3036,19 +3337,18 @@ function render(){
     el.style.setProperty('--rot',rot.toFixed(1)+'deg');
     el.style.setProperty('--lift',(Math.abs(i-mid)*2.2).toFixed(1)+'px');
     if(i>0)el.style.marginLeft='-'+overlap+'px';
-    el.style.zIndex=i+1;
+    const isSel=selectedIds.includes(card.id);
+    el.style.zIndex=isSel?20+i:i+1;
     el.dataset.cardId=card.id;
     if(hintShown&&hintCardId===card.id)el.classList.add('hinted');
-    if(selected===card.id)el.classList.add('selected');
+    if(isSel)el.classList.add('selected');
     if(turn){if(canPlay(card))el.classList.add('playable');else el.classList.add('dim')}
-    el.addEventListener('click',()=>{
-      if(selected===card.id){if(!playCard(card))shake(el)}
-      else{selected=card.id;render()}
-    });
+    if(turn&&selRank&&!isSel&&card.rank!==selRank)el.classList.add('notgroup');
+    el.addEventListener('click',()=>tapCard(card,el));
     let startY=0;
     el.addEventListener('touchstart',e=>{startY=e.touches[0].clientY},{passive:true});
     el.addEventListener('touchend',e=>{
-      if(startY-e.changedTouches[0].clientY>30&&!playCard(card))shake(el);
+      if(startY-e.changedTouches[0].clientY>30&&!playSwipedCard(card))shake(el);
     },{passive:true});
     handEl.appendChild(el);
   });
@@ -3073,14 +3373,79 @@ function render(){
   const canTr=state.mode==='transfer'&&interact&&state.defender===0&&
     state.phase==='defend'&&hand.some(c=>canTransfer(c,0));
   tr.style.display=canTr?'':'none';
-  tr.disabled=!canTr;
+  const selTransfer=canTr&&selCards.length&&
+    validateCardAction('transfer',0,selCards);
+  tr.disabled=!selTransfer;
+  tr.textContent=selTransfer&&(selCards.length>1||hasGroupDuplicates(selCards[0]))
+    ?'ПЕРЕВЕСТИ · '+selCards.length:'ПЕРЕВЕСТИ ↪';
+  /* Кнопка группового действия: выделено 2+ или есть дубли достоинства. */
+  const ga=$('groupAction'),gType=humanGroupType();
+  const showGroup=interact&&(gType==='attack'||gType==='throw')&&
+    selCards.length>0&&validateCardAction(gType,0,selCards)&&
+    (selCards.length>1||hasGroupDuplicates(selCards[0]));
+  ga.style.display=showGroup?'':'none';
+  ga.disabled=!showGroup;
+  if(showGroup)ga.textContent=(gType==='attack'?'Зайти':'Подкинуть')+' · '+selCards.length;
+  /* Отмена броска видна и во время ожидания бота, пока он не ответил. */
+  const ua=$('undoAction'),showUndo=canUndo();
+  ua.style.display=showUndo?'':'none';
+  ua.disabled=!showUndo;
 
   updateTimerUI();updateHintUI();
   /* Анимация новой карты проигрывается один раз, а не при каждой отрисовке. */
-  freshCardId=null;
+  freshCardIds=[];
 }
 function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
 
+/* Выделение пачки: тап выделяет карту, повторный тап снимает выделение,
+   карты того же достоинства добавляются в пачку, другого — переключают
+   выделение. Когда дублей достоинства нет, привычный быстрый тап одной
+   картой сохранён: первый тап — выбор, второй — ход. */
+function hasGroupDuplicates(card){
+  const limit=humanGroupLimit(card);
+  if(limit<=1)return false;
+  const dup=state.players[0].hand.filter(c=>c.rank===card.rank).length;
+  return Math.min(dup,limit)>1;
+}
+function tapCard(card,el){
+  if(!state||state.finished||state.resolving)return;
+  const isSel=selectedIds.includes(card.id);
+  if(!canInteract()){
+    if(isSel)selectedIds=selectedIds.filter(id=>id!==card.id);
+    else{
+      const sel=state.players[0].hand.filter(c=>selectedIds.includes(c.id));
+      if(sel.length&&sel[0].rank===card.rank)selectedIds.push(card.id);
+      else selectedIds=[card.id];
+    }
+    render();return;
+  }
+  if(isSel){
+    if(selectedIds.length>1||hasGroupDuplicates(card)){
+      selectedIds=selectedIds.filter(id=>id!==card.id);render();return;
+    }
+    if(!playCard(card))shake(el);
+    return;
+  }
+  if(!canPlay(card)){shake(el);return}
+  const sel=state.players[0].hand.filter(c=>selectedIds.includes(c.id));
+  if(sel.length&&sel[0].rank===card.rank&&humanGroupLimit(card)>0){
+    if(selectedIds.length>=humanGroupLimit(card)){shake(el);return}
+    selectedIds.push(card.id);render();return;
+  }
+  selectedIds=[card.id];render();
+}
+function playSelectedGroup(){
+  const type=humanGroupType();
+  if(!type||!selectedIds.length)return false;
+  return dispatchAction({type,player:0,cardIds:selectedIds.slice()});
+}
+/* Свайп вверх: одиночный ход одной картой; свайп по выделенной пачке
+   отправляет всю пачку. */
+function playSwipedCard(card){
+  if(selectedIds.length>1&&selectedIds.includes(card.id))
+    return playSelectedGroup();
+  return playCard(card);
+}
 function playCard(card){
   if(!state||state.finished||state.resolving||inputLocked)return false;
   if(state.phase==='attack'&&state.attacker===0)
@@ -3113,24 +3478,57 @@ function botChooseDefense(player){
   }
   return best;
 }
+/* Боты тоже ходят пачками одного достоинства через тот же контроллер:
+   заход и подкидывание парами (в догонку и в конце — всем допустимым),
+   перевод — когда следующий защитник принимает весь комплект. Козырную
+   пару рано не сбрасывают, чтобы не ухудшать баланс сложности. */
+function botGroupCards(player,type,base){
+  const hand=state.players[player].hand;
+  const same=hand.filter(c=>c.rank===base.rank)
+    .sort((a,b)=>(a.id===base.id?-1:b.id===base.id?1:
+      (isTrump(a)!==isTrump(b)?(isTrump(a)?1:-1):0)));
+  let limit;
+  if(type==='transfer'){
+    const target=next(player);
+    limit=Math.min(roundCap(),state.players[target].hand.length)-state.table.length;
+  }else limit=state.roundLimit-state.table.length;
+  const maxCount=Math.min(same.length,limit);
+  if(maxCount<=1)return [base];
+  const shedAll=hand.length<=maxCount;
+  if(shedAll||state.deck.length===0||(type==='throw'&&state.taking))
+    return same.slice(0,maxCount);
+  const groupHasTrump=same.slice(0,2).some(isTrump);
+  if(groupHasTrump&&state.deck.length>18&&(base.rank==='K'||base.rank==='A'))
+    return [base];
+  if(type==='transfer'&&groupHasTrump)return [base];
+  const prob=type==='throw'?0.85:type==='attack'?0.7:0.65;
+  if(Math.random()>prob)return [base];
+  const count=Math.min(maxCount,2+(Math.random()<0.35?1:0));
+  return same.slice(0,count);
+}
 /* Бот только выбирает следующее действие; применяет его общий dispatchAction. */
 function chooseBotAction(){
   if(state.phase==='attack'&&state.attacker!==0){
     const player=state.attacker,card=botChooseAttack(player);
-    return card?{type:'attack',player,cardId:card.id}:{type:'pass',player};
+    if(!card)return {type:'pass',player};
+    const cards=botGroupCards(player,'attack',card);
+    return {type:'attack',player,cardId:card.id,cardIds:cards.map(c=>c.id)};
   }
   if(state.phase==='defend'&&state.defender!==0){
     const player=state.defender;
     const transfer=state.players[player].hand.find(c=>canTransfer(c,player));
-    if(transfer&&Math.random()<0.75)return {type:'transfer',player,cardId:transfer.id};
+    if(transfer&&Math.random()<0.75){
+      const cards=botGroupCards(player,'transfer',transfer);
+      return {type:'transfer',player,cardId:transfer.id,cardIds:cards.map(c=>c.id)};
+    }
     const card=botChooseDefense(player);
     return card?{type:'defend',player,cardId:card.id}:{type:'take',player};
   }
   if(state.phase==='throw'&&state.throwTurn!==0){
     const player=state.throwTurn,card=botChooseAttack(player);
-    return card&&Math.random()<0.85
-      ?{type:'throw',player,cardId:card.id}
-      :{type:'passThrow',player};
+    if(!card||Math.random()>=0.85)return {type:'passThrow',player};
+    const cards=botGroupCards(player,'throw',card);
+    return {type:'throw',player,cardId:card.id,cardIds:cards.map(c=>c.id)};
   }
   return null;
 }
@@ -3139,6 +3537,7 @@ function performBotAction(){
   const action=chooseBotAction();
   if(!action)return;
   if(action.type==='pass'){
+    undoSnapshot=null; /* ответ соперника закрывает окно отмены */
     state.attacker=next(action.player);state.defender=next(state.attacker);
     state.taking=false;state.defenseStarted=false;state.throwTurn=null;state.throwPasses=0;
     refreshRoundLimit();
@@ -3180,13 +3579,26 @@ function syncLobbyUI(){
     b.classList.toggle('sel',b.dataset.throw===chosenThrowMode));
   document.querySelectorAll('.speedbtn').forEach(b=>
     b.classList.toggle('sel',b.dataset.speed===chosenSpeed));
+  document.querySelectorAll('.finishbtn').forEach(b=>
+    b.classList.toggle('sel',b.dataset.finish===chosenFinishMode));
+  document.querySelectorAll('.pacebtn').forEach(b=>
+    b.classList.toggle('sel',Number(b.dataset.pace)===chosenTurnSeconds));
+  const lobbyHint=$('lobbyHint');
+  if(lobbyHint)lobbyHint.innerHTML=
+    'Коснись карты, чтобы выбрать, ещё раз — чтобы сходить. Несколько карт одного '+
+    'достоинства выдели тапами и нажми кнопку действия. Или свайпни карту вверх.<br>'+
+    'На ход — '+chosenTurnSeconds+' секунд, через '+(chosenTurnSeconds===15?5:10)+
+    ' секунд появится подсказка. Свой бросок можно отменить, пока соперник не ответил. '+
+    'Подкидывать можно во время защиты, после отбития и после взятия — по кругу.';
   const summary=$('heroSummary');
   if(summary){
     const players=chosenCount+(chosenCount>=5?' игроков':' игрока');
-    const speed={calm:'Спокойная скорость',normal:'Обычная скорость',fast:'Быстрая скорость'}[chosenSpeed];
+    const speed={calm:'Боты: спокойные',normal:'Боты: обычные',fast:'Боты: быстрые'}[chosenSpeed];
     const chips=[chosenMode==='transfer'?'Переводной':'Подкидной',players,
       'Колода '+chosenDeckSize,
-      chosenThrowMode==='neighbors'?'Подкидывают соседи':'Подкидывают все',speed];
+      chosenThrowMode==='neighbors'?'Подкидывают соседи':'Подкидывают все',
+      chosenFinishMode==='draw'?'Завершение: ничья':'Завершение: классика',
+      'Ход: '+chosenTurnSeconds+' сек',speed];
     summary.innerHTML=chips.map(c=>'<span>'+c+'</span>').join('');
   }
 }
@@ -3217,11 +3629,21 @@ document.querySelectorAll('.speedbtn').forEach(btn=>{
     setSpeedVisual(chosenSpeed);syncLobbyUI();saveSettings();
   });
 });
+document.querySelectorAll('.finishbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    chosenFinishMode=btn.dataset.finish;syncLobbyUI();saveSettings();
+  });
+});
+document.querySelectorAll('.pacebtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    chosenTurnSeconds=Number(btn.dataset.pace);syncLobbyUI();saveSettings();
+  });
+});
 $('openStore').addEventListener('click',openStore);
 $('closeStore').addEventListener('click',closeStore);
 function toLobby(){
   gameSeq++;clearTimers();closeSurrenderConfirm(false);
-  state=null;inputLocked=false;selected=null;freshCardId=null;
+  state=null;inputLocked=false;selectedIds=[];freshCardIds=[];undoSnapshot=null;
   setSpeedVisual(chosenSpeed);
   $('overlay').style.display='none';
   showSection('home');
@@ -3233,6 +3655,8 @@ chosenCount=save.settings.count;
 chosenSpeed=save.settings.speed;
 chosenThrowMode=save.settings.throwMode;
 chosenDeckSize=save.settings.deckSize;
+chosenFinishMode=save.settings.finishMode;
+chosenTurnSeconds=save.settings.turnSeconds;
 persistSave(); /* фиксируем миграцию/стартовый баланс ровно один раз */
 setSpeedVisual(chosenSpeed);
 syncLobbyUI();
@@ -3266,9 +3690,11 @@ $('newGame').addEventListener('click',startGame);
 $('take').addEventListener('click',()=>dispatchAction({type:'take',player:0}));
 $('beat').addEventListener('click',()=>dispatchAction({type:'passThrow',player:0}));
 $('transfer').addEventListener('click',()=>{
-  if(!selected||!state)return;
-  dispatchAction({type:'transfer',player:0,cardId:selected});
+  if(!selectedIds.length||!state)return;
+  dispatchAction({type:'transfer',player:0,cardIds:selectedIds.slice()});
 });
+$('groupAction').addEventListener('click',()=>playSelectedGroup());
+$('undoAction').addEventListener('click',()=>undoLastHumanAction());
 $('stickerBtn').addEventListener('click',e=>{
   e.stopPropagation();toggleStickerPanel();
 });
