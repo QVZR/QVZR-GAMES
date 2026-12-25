@@ -572,6 +572,7 @@ function handleTurnTimeout(){
     flash('Время вышло! ⏱');render();return;
   }
   state.attacker=next(player);state.defender=next(state.attacker);
+  refreshRoundLimit();
   state.message='Время вышло. Ход переходит к игроку '+state.players[state.attacker].name;
   startTurnTimer(pace().afterCard);flash('Время вышло! ⏱');queueNextTurn();
 }
@@ -615,21 +616,47 @@ function beginThrowCircle(){
 }
 
 function createInitialState(options){
-  const count=options.count,deck=makeDeck();
-  const players=Array.from({length:count},(_,i)=>({
-    id:i,name:i===0?'Вы':BOT_NAMES[i-1],hand:[],human:i===0
-  }));
-  for(let n=0;n<6;n++)for(let i=0;i<count;i++)players[i].hand.push(deck.pop());
-  /* При 6 игроках колода раздаётся полностью: козырь определяет последняя розданная карта. */
-  const trumpCard=deck.length?deck[deck.length-1]:players[count-1].hand[players[count-1].hand.length-1];
-  const trump=trumpCard.suit;
-  let first=0,lowest=99;
-  players.forEach((p,i)=>p.hand.forEach(c=>{if(c.suit===trump&&values[c.rank]<lowest){lowest=values[c.rank];first=i}}));
+  const count=options.count;
+  /* Первый ход — у владельца младшего козыря. Если козырей нет ни у кого
+     (все козыри остались в колоде), раздачу повторяем, но не бесконечно:
+     максимум MAX_DEAL_ATTEMPTS попыток, дальше честный фолбэк — первый ход
+     у владельца младшей карты вообще (при равенстве — первый по кругу). */
+  const MAX_DEAL_ATTEMPTS=20;
+  let deck=null,players=null,trump=null,trumpCard=null,first=-1,redealt=false,fallback=false;
+  for(let attempt=1;attempt<=MAX_DEAL_ATTEMPTS;attempt++){
+    deck=makeDeck();
+    players=Array.from({length:count},(_,i)=>({
+      id:i,name:i===0?'Вы':BOT_NAMES[i-1],hand:[],human:i===0
+    }));
+    for(let n=0;n<6;n++)for(let i=0;i<count;i++)players[i].hand.push(deck.pop());
+    /* При 6 игроках колода раздаётся полностью: козырь определяет последняя розданная карта. */
+    trumpCard=deck.length?deck[deck.length-1]:players[count-1].hand[players[count-1].hand.length-1];
+    trump=trumpCard.suit;
+    let lowest=99;first=-1;
+    players.forEach((p,i)=>p.hand.forEach(c=>{
+      if(c.suit===trump&&values[c.rank]<lowest){lowest=values[c.rank];first=i}
+    }));
+    if(first>=0){redealt=attempt>1;break}
+    if(attempt===MAX_DEAL_ATTEMPTS){
+      fallback=true;lowest=99;
+      players.forEach((p,i)=>p.hand.forEach(c=>{
+        if(values[c.rank]<lowest){lowest=values[c.rank];first=i}
+      }));
+    }
+  }
   players.forEach(p=>sortHand(p.hand,trump));
+  const defender=(first+1)%count;
+  /* Лимит подкидывания фиксируем по руке защитника в начале раунда:
+     атакующих карт на столе не больше, чем у него было карт, и не больше 6. */
+  const defenderStartCount=players[defender].hand.length;
   return {mode:options.mode,speed:options.speed,players,deck,trump,trumpCard,
-    attacker:first,defender:(first+1)%count,table:[],phase:'attack',roundLimit:6,
+    attacker:first,defender,table:[],phase:'attack',
+    defenderStartCount,roundLimit:Math.min(6,defenderStartCount),
     throwTurn:first,throwPasses:0,
-    discard:0,flash:'',message:'Первый ход — у игрока с младшим козырем.',
+    discard:0,flash:'',
+    message:fallback?'Козырей на руках не было. Первый ход — у игрока с младшей картой.'
+      :(redealt?'Козырей на руках не было — перераздали. Первый ход — младший козырь.'
+               :'Первый ход — у игрока с младшим козырем.'),
     resolving:false,pendingDefended:null,finished:false,result:null};
 }
 
@@ -643,9 +670,17 @@ function startGame(){
   if(state.attacker!==0)scheduleBot();
 }
 function tableRanks(){const r=[];state.table.forEach(p=>{r.push(p.attack.rank);if(p.defense)r.push(p.defense.rank)});return r}
+/* Лимит раунда запоминается в момент, когда защитник стал защитником
+   (начало раунда или перевод на него): атакующих карт на столе не может
+   быть больше, чем карт было у него в этот момент, и не больше шести.
+   Текущая рука защитника для лимита не используется: она уменьшается
+   по мере отбивания и не должна урезать подкидывание задним числом. */
+function refreshRoundLimit(){
+  state.defenderStartCount=state.players[state.defender].hand.length;
+  state.roundLimit=Math.min(6,state.defenderStartCount);
+}
 function canAdd(card){
   if(state.table.length>=state.roundLimit)return false;
-  if(state.table.length>=state.players[state.defender].hand.length)return false;
   if(state.table.length===0)return true;
   return tableRanks().includes(card.rank);
 }
@@ -653,6 +688,11 @@ function canTransfer(card,player){
   if(state.mode!=='transfer'||state.phase!=='defend'||state.defender!==player)return false;
   if(state.table.some(p=>p.defense)||!state.table.length)return false;
   if(!state.table.every(p=>p.attack.rank===card.rank))return false;
+  if(state.table.length+1>6)return false;
+  /* Переводить можно только на следующего активного игрока, и только если
+     у него хватит карт отбить все атакующие карты после перевода.
+     На пустую руку перевод запрещён: пустая рука не пройдёт эту проверку,
+     а выбывший игрок (пустая рука при пустой колоде) пропускается next(). */
   const target=next(player);
   return target!==player&&state.players[target].hand.length>=state.table.length+1;
 }
@@ -700,15 +740,28 @@ function applyTransfer(card,player){
   const target=next(player);
   if(!removeFromHand(card,player))return false;
   state.table.push({attack:card,defense:null});state.defender=target;
+  /* Новый защитник: лимит пересчитывается по его руке в момент перевода.
+     Уже лежащие атакующие карты входят в этот лимит (canTransfer гарантирует,
+     что карт у него не меньше, чем атакующих карт после перевода), поэтому
+     общее число атак не превысит min(6, карт у нового защитника) — ровно
+     столько, сколько он физически может отбить. */
+  refreshRoundLimit();
   state.message=state.players[player].name+' переводит на игрока '+state.players[target].name;
   return true;
 }
-function drawCards(attacker){
-  let player=attacker;
-  for(let i=0;i<state.players.length;i++){
+function drawCards(attacker,defender){
+  /* Добор по правилам: сначала атакующий, затем остальные по кругу,
+     защитник добирает последним. */
+  const order=[attacker];
+  for(let i=1;i<state.players.length;i++){
+    const player=(attacker+i)%state.players.length;
+    if(player!==defender)order.push(player);
+  }
+  if(defender!==attacker)order.push(defender);
+  for(const player of order){
     const hand=state.players[player].hand;
     while(hand.length<6&&state.deck.length)hand.push(state.deck.pop());
-    sortHand(hand);player=(player+1)%state.players.length;
+    sortHand(hand);
   }
 }
 function updateFinished(){
@@ -730,11 +783,13 @@ function resolveRound(defended){
     sortHand(hand);
   }
   state.table=[];state.phase='attack';state.resolving=false;state.pendingDefended=null;state.flash='';
-  drawCards(oldAttacker);updateFinished();
+  drawCards(oldAttacker,oldDefender);updateFinished();
   if(state.finished)return;
   state.attacker=defended?oldDefender:next(oldDefender);
   if(state.players[state.attacker].hand.length===0)state.attacker=next(state.attacker);
   state.defender=next(state.attacker);
+  /* Новый раунд: лимит — по руке нового защитника после добора. */
+  refreshRoundLimit();
   state.message=defended?'Отбились! Карты ушли в отбой.':'Защитник забрал карты и пропускает ход.';
 }
 
@@ -1046,6 +1101,7 @@ function performBotAction(){
   if(!action)return;
   if(action.type==='pass'){
     state.attacker=next(action.player);state.defender=next(state.attacker);
+    refreshRoundLimit();
     state.message='Ход переходит к игроку '+state.players[state.attacker].name;
     startTurnTimer(pace().afterCard);
     queueNextTurn();return;
