@@ -12,22 +12,22 @@
   --bg:#090b12; --panel:#171d2a; --panel2:#1f2740;
   --purple:#995cff; --purple2:#6d3bd1; --cyan:#4ce3c1;
   --text:#f4f6fb; --muted:#a7b0c4; --red:#ff5470; --gold:#ffc94d;
-  --card-anim:480ms; --banner-anim:460ms;
+  --card-anim:520ms; --banner-anim:500ms;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;cursor:pointer;color:#fff;border:0;background:none}
 #app{width:min(100%,1020px);height:100dvh;margin:0 auto;display:flex;flex-direction:column;
-  padding:env(safe-area-inset-top) 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  padding:env(safe-area-inset-top) 6px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   background:
     radial-gradient(ellipse 90% 55% at 50% -10%,#3a2a6e 0%,#282044 38%,transparent 70%),
     radial-gradient(ellipse 70% 45% at 50% 115%,#1d2b52 0%,transparent 65%),
     linear-gradient(180deg,#111522,#090b12 60%)}
 
 /* ---------- верхняя панель ---------- */
-header{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{font-weight:950;letter-spacing:2.5px;font-size:16px}
+header{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:950;letter-spacing:2.5px;font-size:18px}
 .brand span{color:var(--purple)}
 .brand .suit{color:var(--cyan);letter-spacing:0;margin-right:6px}
 .topbtn{display:none;align-items:center;gap:6px;background:#202839;border:1px solid #3c4960;
@@ -63,8 +63,8 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   transition:border-color .15s,transform .15s,box-shadow .15s}
 .modecard:active{transform:scale(.98)}
 .modecard .ic{font-size:26px;line-height:1}
-.modecard .t{font-size:17px;font-weight:900;margin-top:8px}
-.modecard .d{font-size:12px;color:var(--muted);line-height:1.45;margin-top:4px}
+.modecard .t{font-size:18.5px;font-weight:900;margin-top:8px}
+.modecard .d{font-size:13px;color:var(--muted);line-height:1.45;margin-top:4px}
 .modecard .check{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;
   border:2px solid #46536f;color:transparent;display:flex;align-items:center;justify-content:center;
   font-size:13px;font-weight:950}
@@ -72,14 +72,14 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   background:linear-gradient(165deg,#2c2350,#181d33)}
 .modecard.sel .check{background:var(--purple);border-color:var(--purple);color:#fff}
 .counts,.speeds{display:flex;gap:9px}
-.countbtn,.speedbtn{flex:1;height:52px;border-radius:15px;font-size:18px;font-weight:900;
+.countbtn,.speedbtn{flex:1;height:58px;border-radius:16px;font-size:20px;font-weight:900;
   background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;transition:all .2s}
-.speedbtn{font-size:14px;padding:0 6px}
+.speedbtn{font-size:15.5px;padding:0 6px}
 .countbtn:active,.speedbtn:active{transform:scale(.96)}
 .countbtn.sel,.speedbtn.sel{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 22px #4ce3c12e;
   background:linear-gradient(165deg,#173a3c,#14202e)}
 .playrow{display:grid;grid-template-columns:1.25fr .95fr;gap:10px;margin-top:24px}
-.playbtn{width:100%;padding:17px 10px;border-radius:17px;font-size:18px;font-weight:950;
+.playbtn{width:100%;padding:19px 10px;border-radius:18px;font-size:19px;font-weight:950;
   letter-spacing:1.2px;color:#0b2b22;background:linear-gradient(180deg,#7df0d2,var(--cyan) 55%,#2bb894);
   box-shadow:0 6px 0 #177a5f,0 16px 34px #4ce3c144;transition:transform .12s,box-shadow .12s}
 .playbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #177a5f,0 8px 18px #4ce3c144}
@@ -90,112 +90,146 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 
 /* ---------- игра ---------- */
 #game{display:none;flex:1;min-height:0;flex-direction:column;gap:6px}
-.status{display:flex;justify-content:center;gap:7px;flex:none;flex-wrap:wrap}
-.pill{background:#1a2133cc;border:1px solid #35425e;border-radius:999px;padding:5px 12px;
-  font-size:12px;font-weight:800;color:var(--muted)}
+.status{display:flex;justify-content:center;align-items:center;gap:7px;flex:none;flex-wrap:wrap}
+.pill{background:#1a2133cc;border:1px solid #35425e;border-radius:999px;padding:7px 11px;
+  font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
 .pill b{color:#fff}
-.pill.trump b{color:var(--gold);font-size:14px}
+.pill.trump{display:inline-flex;align-items:center;gap:6px;padding:4px 16px 4px 14px;font-size:15px;
+  font-weight:950;letter-spacing:.4px;color:#ffe9b0;border:2px solid var(--gold);
+  background:linear-gradient(180deg,#4a3a12,#2e2408);box-shadow:0 0 16px #ffc94d55,0 4px 12px #0009}
+.pill.trump b{font-size:27px;line-height:1.05;color:#fff;text-shadow:0 2px 8px #000}
+.pill.trump.red b{color:#ff5c78}
+.pill.timer{font-size:14px;padding:7px 12px}
+.pill.timer b{color:var(--cyan);font-variant-numeric:tabular-nums}
+.pill.timer.urgent{border-color:var(--red);color:#ffb3c0;animation:urgentPulse .5s ease-in-out infinite alternate}
+.pill.timer.urgent b{color:var(--red)}
+@keyframes urgentPulse{from{box-shadow:0 0 0 0 #ff547000}to{box-shadow:0 0 0 3px #ff547066}}
+.timerring{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);
+  transform:rotate(-90deg);pointer-events:none;z-index:3}
+.timerring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.timerring .track{stroke:#ffffff26}
+.timerring .arc{stroke:var(--cyan);transition:stroke-dashoffset .2s linear}
+.timerring.urgent .arc{stroke:var(--red)}
+.timernum{position:absolute;top:-8px;left:-11px;z-index:4;min-width:30px;height:30px;padding:0 6px;border-radius:999px;
+  background:#141a2a;border:2.5px solid var(--cyan);color:var(--cyan);font-size:14px;font-weight:950;
+  display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;box-shadow:0 4px 10px #000a}
+.timernum.urgent{border-color:var(--red);color:#fff;background:var(--red);animation:urgentPulse .5s ease-in-out infinite alternate}
+#hint{position:absolute;left:50%;bottom:calc(5% + 24px);transform:translateX(-50%);z-index:7;display:none;
+  max-width:92%;padding:9px 17px;border-radius:999px;text-align:center;font-size:15px;font-weight:900;color:#2a1d00;
+  background:linear-gradient(180deg,#ffe29a,var(--gold));border:1.5px solid #fff0c2;
+  box-shadow:0 8px 22px #000a,0 0 20px #ffc94d66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hint.show{display:block;animation:hintPop var(--banner-anim) ease}
+@keyframes hintPop{0%{transform:translateX(-50%) scale(.85)}60%{transform:translateX(-50%) scale(1.05)}100%{transform:translateX(-50%) scale(1)}}
 
 #stage{position:relative;flex:1;min-height:0}
 /* стол — в палитре QVZR: тёмно-синий / тёмно-фиолетовый */
-#table{position:absolute;inset:56px 2px 6px;border-radius:50%/44%;
+#table{position:absolute;inset:30px 0 0;border-radius:46%/36%;
   background:
     radial-gradient(ellipse 72% 62% at 50% 46%,#3b2c72 0%,#282044 42%,#181d33 72%,#111522 100%);
-  border:9px solid #241b45;
+  border:10px solid #241b45;
   box-shadow:
     inset 0 0 0 2px #995cff66,
     inset 0 0 60px #090b12cc,
     inset 0 18px 44px #995cff26,
     0 18px 44px #000c,
     0 0 42px #995cff2e}
-#table::before{content:"";position:absolute;inset:12px;border-radius:50%/44%;
+#table::before{content:"";position:absolute;inset:10px;border-radius:46%/36%;
   border:1.5px solid #4ce3c12e;pointer-events:none}
 #table::after{content:"QVZR";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   font-size:clamp(30px,9vw,54px);font-weight:950;letter-spacing:10px;color:#ffffff09;pointer-events:none}
 
-#banner{position:absolute;left:50%;top:17%;transform:translate(-50%,-50%);z-index:6;max-width:82%;
-  padding:8px 18px;border-radius:999px;text-align:center;font-size:15px;font-weight:950;letter-spacing:.4px;
+#banner{position:absolute;left:50%;top:21%;transform:translate(-50%,-50%);z-index:6;max-width:82%;
+  padding:10px 21px;border-radius:999px;text-align:center;font-size:17px;font-weight:950;letter-spacing:.4px;
   color:#fff;background:linear-gradient(180deg,#3a2a6eee,#241b45ee);border:1.5px solid var(--purple);
   box-shadow:0 8px 24px #000a,0 0 20px #995cff55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #banner.mine{border-color:var(--cyan);box-shadow:0 8px 24px #000a,0 0 22px #4ce3c166}
 #banner.pop{animation:pop var(--banner-anim) ease}
 @keyframes pop{0%{transform:translate(-50%,-50%) scale(.8)}60%{transform:translate(-50%,-50%) scale(1.07)}100%{transform:translate(-50%,-50%) scale(1)}}
-#message{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:6;width:86%;
-  text-align:center;font-size:12px;font-weight:700;color:#cfd7ea;text-shadow:0 2px 8px #000}
+#message{position:absolute;left:50%;bottom:1.5%;transform:translateX(-50%);z-index:6;width:64%;
+  text-align:center;font-size:13.5px;font-weight:700;color:#cfd7ea;text-shadow:0 2px 8px #000}
 
 /* колода слева, отбой справа */
-.zone{position:absolute;top:69%;transform:translateY(-50%);z-index:4;width:60px;text-align:center}
+.zone{position:absolute;top:73%;transform:translateY(-50%);z-index:4;width:76px;text-align:center}
 .zone.left{left:6%}
-.zone.right{right:6%}
-.zone .zlabel{font-size:10px;font-weight:850;letter-spacing:1px;color:#b9c3da;margin-top:5px;text-shadow:0 2px 6px #000}
-.deckstack{position:relative;width:46px;height:66px;margin:0 auto}
+.zone.right{right:1.5%}
+.zone .zlabel{font-size:11.5px;font-weight:900;letter-spacing:.8px;color:#cfd7ea;margin-top:7px;text-shadow:0 2px 6px #000;line-height:1.35}
+.zone .zlabel .tsuit{font-size:16px;color:#fff}
+.zone .zlabel .tsuit.red{color:#ff5c78}
+.deckstack{position:relative;width:58px;height:84px;margin:0 auto}
 .back{position:absolute;inset:0;border-radius:7px;border:2px solid #d5c9ff;
   background:
     repeating-linear-gradient(45deg,#2c2350 0 5px,#5537a0 5px 8px);
-  box-shadow:inset 0 0 0 3px #1b1438,2px 4px 10px #000a;
-  display:flex;align-items:center;justify-content:center;font-weight:950;font-size:15px;color:#fff;
+  box-shadow:inset 0 0 0 3px #1b1438,2px 4px 10px #000a;z-index:2;
+  display:flex;align-items:center;justify-content:center;font-weight:950;font-size:19px;color:#fff;
   text-shadow:0 2px 6px #000}
 .deckstack .back:nth-child(2){transform:translate(3px,-3px)}
 .deckstack .back:nth-child(3){transform:translate(6px,-6px)}
-.trumpunder{position:absolute;left:-16px;top:14px;width:44px;height:62px;transform:rotate(-90deg);z-index:-1}
-.deckempty{width:46px;height:66px;margin:0 auto;border-radius:7px;border:2px dashed #4a5878;
-  display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold)}
-.discardpile{position:relative;width:46px;height:66px;margin:0 auto;opacity:.28}
+.trumpunder{position:absolute;left:-30px;top:7px;width:52px;height:76px;transform:rotate(-9deg);z-index:1;
+  border:2.5px solid var(--gold);box-shadow:0 0 0 2px #ffc94d88,0 8px 20px #000c,0 0 22px #ffc94d66}
+.trumpunder .corner .r{font-size:19px}
+.trumpunder .corner .s{font-size:16px}
+.trumpunder .pip{font-size:30px}
+.deckempty{width:58px;height:84px;margin:0 auto;border-radius:9px;border:2.5px solid var(--gold);
+  background:linear-gradient(165deg,#fffdf2,#f6ecd2);box-shadow:0 0 20px #ffc94d66;
+  display:flex;align-items:center;justify-content:center;font-size:42px;color:#171923}
+.deckempty.red{color:#d62945}
+.discardpile{position:relative;width:58px;height:84px;margin:0 auto;opacity:.28}
 .discardpile.full{opacity:1}
 .discardpile .back{border-color:#8d99b5;background:repeating-linear-gradient(45deg,#232a3f 0 5px,#3a4767 5px 8px)}
 .discardpile .back:nth-child(1){transform:rotate(-9deg)}
 .discardpile .back:nth-child(2){transform:rotate(7deg) translate(3px,-2px)}
 
 /* карты */
-.card{position:relative;width:48px;height:68px;flex:none;border-radius:8px;background:linear-gradient(165deg,#fff,#eceef5);
+.card{position:relative;width:58px;height:82px;flex:none;border-radius:9px;background:linear-gradient(165deg,#fff,#eceef5);
   color:#171923;border:1px solid #d3d8e4;box-shadow:1px 4px 10px #0009;font-weight:900;
   user-select:none;-webkit-user-select:none}
 .card.red{color:#d62945}
 .card .corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1.02}
-.card .corner.tl{top:4px;left:5px}
-.card .corner.br{bottom:4px;right:5px;transform:rotate(180deg)}
-.card .corner .r{font-size:15px}
-.card .corner .s{font-size:12px}
-.card .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:27px;opacity:.92}
-.card.istrump{border:1.5px solid var(--gold);background:linear-gradient(165deg,#fffdf2,#f6ecd2)}
-.card.istrump::after{content:"♛";position:absolute;top:2px;right:5px;font-size:11px;color:#c9930a}
+.card .corner.tl{top:5px;left:6px}
+.card .corner.br{bottom:5px;right:6px;transform:rotate(180deg)}
+.card .corner .r{font-size:18px}
+.card .corner .s{font-size:15px}
+.card .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;opacity:.92}
+.card.istrump{border:2px solid var(--gold);background:linear-gradient(165deg,#fffdf2,#f6ecd2);
+  box-shadow:1px 4px 10px #0009,0 0 12px #ffc94d77}
+.card.istrump::after{content:"♛";position:absolute;top:2px;right:6px;font-size:14px;color:#c9930a}
 
-#tablecards{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:5;
-  width:min(58%,430px);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 14px}
-.attackpair{position:relative;width:52px;height:72px}
+#tablecards{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;
+  width:min(62%,520px);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.attackpair{position:relative;width:63px;height:87px}
 .attackpair.fresh{animation:deal var(--card-anim) cubic-bezier(.22,.8,.32,1)}
 @keyframes deal{from{opacity:0;transform:translateY(-22px) scale(.86)}to{opacity:1;transform:none}}
-.card.cover{position:absolute;left:13px;top:9px;transform:rotate(6deg);border:1.5px solid #cdb9ff;z-index:2}
+.card.cover{position:absolute;left:15px;top:10px;transform:rotate(6deg);border:1.5px solid #cdb9ff;z-index:2}
 .card.cover.fresh{animation:cover var(--card-anim) cubic-bezier(.22,.8,.32,1)}
 @keyframes cover{from{opacity:0;transform:translateY(-18px) rotate(16deg)}to{opacity:1;transform:rotate(6deg)}}
 
 /* соперники вокруг стола */
 .seat{position:absolute;z-index:7;transform:translate(-50%,-50%);width:80px;text-align:center;pointer-events:none}
-.seat .fanbacks{position:relative;height:26px;width:64px;margin:0 auto -13px;z-index:0}
-.seat .fanbacks i{position:absolute;left:50%;bottom:0;width:20px;height:29px;margin-left:-10px;border-radius:3px;
+.seat .fanbacks{position:relative;height:22px;width:56px;margin:0 auto -11px;z-index:0}
+.seat .fanbacks i{position:absolute;left:50%;bottom:0;width:18px;height:26px;margin-left:-9px;border-radius:3px;
   border:1.5px solid #d5c9ff;background:repeating-linear-gradient(45deg,#2c2350 0 4px,#5537a0 4px 6px);
   box-shadow:1px 2px 5px #0009;transform-origin:50% 130%}
-.avatarwrap{position:relative;width:50px;height:50px;margin:0 auto;z-index:1}
-.avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:26px;border:2.5px solid #46536f;background:#232c44;box-shadow:0 6px 16px #000a}
+.avatarwrap{position:relative;width:52px;height:52px;margin:0 auto;z-index:1}
+.avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:28px;border:3px solid #46536f;background:#232c44;box-shadow:0 6px 16px #000a}
 .seat.active .avatar{border-color:var(--cyan)}
 .ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;
   border-top-color:var(--cyan);border-right-color:#4ce3c155;animation:spin 1.7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.badge{position:absolute;top:-4px;right:-9px;z-index:2;min-width:22px;height:22px;padding:0 5px;border-radius:999px;
+.badge{position:absolute;top:-5px;right:-9px;z-index:2;min-width:25px;height:25px;padding:0 5px;border-radius:999px;
   background:linear-gradient(180deg,#b07dff,var(--purple2));border:2px solid #141a2a;
-  font-size:12px;font-weight:950;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px #000a}
-.seat .name{display:inline-block;max-width:86px;margin-top:4px;padding:3px 10px;border-radius:999px;
-  background:#141a2add;border:1px solid #3a4767;font-size:12px;font-weight:850;white-space:nowrap;
+  font-size:13px;font-weight:950;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px #000a}
+.seat .name{display:inline-block;max-width:82px;margin-top:4px;padding:3px 10px;border-radius:999px;
+  background:#141a2add;border:1px solid #3a4767;font-size:12.5px;font-weight:850;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .seat.active .name{border-color:var(--cyan);color:var(--cyan)}
-.seat .role{display:block;margin-top:3px;font-size:9px;white-space:nowrap;font-weight:900;letter-spacing:.6px;color:var(--gold);
+.seat .role{display:block;margin-top:3px;font-size:8.5px;white-space:nowrap;font-weight:900;letter-spacing:.2px;color:var(--gold);
   text-shadow:0 2px 6px #000}
 .seat.out{opacity:.45;filter:grayscale(.7)}
 
 /* кнопки действий */
-#controls{display:flex;justify-content:center;gap:9px;flex:none;min-height:52px;align-items:stretch;padding:2px 2px 0}
-.action{flex:1;max-width:190px;border-radius:15px;font-size:16px;font-weight:950;letter-spacing:1px;
+#controls{display:flex;justify-content:center;gap:10px;flex:none;min-height:62px;align-items:stretch;padding:2px 2px 0}
+.action{flex:1;max-width:220px;border-radius:17px;font-size:18px;font-weight:950;letter-spacing:1px;
   transition:transform .1s,opacity .15s,filter .15s}
 .action:active:not(:disabled){transform:translateY(3px)}
 .action:disabled{opacity:.28;filter:grayscale(.6);cursor:not-allowed}
@@ -205,29 +239,36 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 
 /* рука игрока */
 #handwrap{flex:none;display:flex;align-items:flex-end;gap:4px;padding:0 2px}
-#me{flex:none;width:58px;text-align:center;padding-bottom:8px}
-#me .avatarwrap{width:46px;height:46px}
-#me .avatar{width:46px;height:46px;font-size:24px;border-color:var(--purple)}
+#me{flex:none;width:68px;text-align:center;padding-bottom:10px}
+#me .avatarwrap{width:56px;height:56px}
+#me .avatar{width:56px;height:56px;font-size:29px;border-color:var(--purple)}
 #me.active .avatar{border-color:var(--cyan)}
 #me .name{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;background:#141a2add;
-  border:1px solid #3a4767;font-size:12px;font-weight:850}
+  border:1px solid #3a4767;font-size:13.5px;font-weight:850;padding:4px 11px}
 #me.active .name{border-color:var(--cyan);color:var(--cyan)}
+#me .timernum{left:-7px}
 #hand{flex:1;min-width:0;display:flex;align-items:flex-end;justify-content:center;
-  min-height:104px;padding:16px 6px 4px}
-#hand .card{width:clamp(50px,15.5vw,68px);height:clamp(72px,22vw,96px);flex:0 1 auto;min-width:36px;
+  min-height:124px;padding:20px 14px 5px 4px}
+#hand .card{width:clamp(58px,18vw,80px);height:clamp(84px,25.5vw,112px);flex:0 1 auto;min-width:42px;
   cursor:pointer;touch-action:pan-y;transform-origin:50% 130%;
   transform:rotate(var(--rot,0deg)) translateY(var(--lift,0px));
   transition:transform var(--card-anim) ease,box-shadow var(--card-anim) ease,filter var(--card-anim) ease}
-#hand .card .corner .r{font-size:17px}
-#hand .card .corner .s{font-size:14px}
-#hand .card .pip{font-size:32px}
+#hand .card .corner .r{font-size:20px}
+#hand .card .corner .s{font-size:17px}
+#hand .card .pip{font-size:40px}
 #hand .card.playable{box-shadow:0 0 0 2px var(--cyan),0 10px 22px #000a,0 0 18px #4ce3c14d}
 #hand .card.dim{filter:brightness(.72) saturate(.75)}
+#hand .card.hinted{box-shadow:0 0 0 3px var(--gold),0 12px 26px #000a,0 0 26px #ffc94dcc;animation:hintPulse .7s ease-in-out infinite alternate}
+#hand .card.hinted::before{content:"💡";position:absolute;top:-23px;left:50%;transform:translateX(-50%);
+  font-size:20px;z-index:6;filter:drop-shadow(0 2px 5px #000a);animation:hintBob .7s ease-in-out infinite alternate}
+@keyframes hintPulse{from{filter:brightness(1)}to{filter:brightness(1.14)}}
+@keyframes hintBob{from{margin-top:0}to{margin-top:-4px}}
+.action.hintpulse{box-shadow:0 0 0 3px var(--gold),0 0 24px #ffc94daa!important}
 #hand .card.selected{transform:rotate(var(--rot,0deg)) translateY(-22px) scale(1.06);z-index:5;
   box-shadow:0 0 0 2.5px var(--purple),0 16px 30px #000c,0 0 26px #995cff88}
 #hand .card.shake{animation:shake .42s ease}
 @keyframes shake{0%,100%{margin-bottom:0}25%{margin-bottom:5px}55%{margin-bottom:-3px}80%{margin-bottom:3px}}
-.footer{flex:none;text-align:center;color:#7d879c;font-size:11px;padding:1px 0 3px}
+.footer{flex:none;text-align:center;color:#7d879c;font-size:12px;padding:1px 0 3px}
 
 /* результат */
 #overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
@@ -243,20 +284,25 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 .dialog .tolobby{margin-top:12px;color:var(--muted);font-weight:800;font-size:14px;padding:8px}
 
 @media(min-width:700px){
-  #table{inset:44px 30px 10px}
-  .seat{width:104px}.avatarwrap,.avatar{width:60px;height:60px}.avatar{font-size:31px}
-  .zone.left{left:9%}.zone.right{right:9%}
-  #banner{font-size:17px}
-  .card{width:56px;height:78px}.attackpair{width:60px;height:82px}
+  #table{inset:26px 6px 2px}
+  .seat{width:96px}.avatarwrap,.avatar{width:60px;height:60px}.avatar{font-size:32px}
+  .seat .name{max-width:96px;font-size:13.5px}
+  #me .avatarwrap,#me .avatar{width:64px;height:64px}#me .avatar{font-size:33px}
+  .zone.left{left:7%}.zone.right{right:3%}
+  #banner{font-size:19px}
+  .card{width:66px;height:92px}.attackpair{width:71px;height:97px}
+  .deckstack,.discardpile{width:66px;height:94px}
+  .trumpunder{width:60px;height:86px;left:-38px}
 }
 @media(max-height:660px){
-  #table{inset:30px 2px 4px}
-  .avatarwrap,.avatar{width:42px;height:42px}.avatar{font-size:22px}
+  #table{inset:20px 0 0}
+  .avatarwrap,.avatar{width:44px;height:44px}.avatar{font-size:23px}
+  #me .avatarwrap,#me .avatar{width:46px;height:46px}#me .avatar{font-size:24px}
   .seat .fanbacks{display:none}
-  #hand{min-height:88px;padding-top:12px}
-  #controls{min-height:46px}
+  #hand{min-height:100px;padding-top:14px}
+  #controls{min-height:52px}
   .footer{display:none}
-  #banner{top:13%;font-size:13px;padding:6px 14px}
+  #banner{top:19%;font-size:14.5px;padding:7px 16px}
 }
 @media(max-height:820px){
   .hero .fan{height:50px}
@@ -273,6 +319,14 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   .playbtn,.onlinebtn{padding:12px 7px}
   .playbtn{font-size:15px}.onlinebtn{font-size:12.5px}
   .hint{margin-top:8px;font-size:11px;line-height:1.45}
+}
+@media(max-width:430px){
+  .status{gap:5px;flex-wrap:nowrap}
+  .pill{font-size:11.5px;padding:6px 8px}
+  .pill.trump{font-size:13.5px;padding:2px 11px 2px 10px;gap:5px}
+  .pill.trump b{font-size:24px}
+  .pill.timer{font-size:12.5px;padding:6px 9px}
+  .zone.left{left:7%}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -327,7 +381,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
       <button class="playbtn" id="start">▶ ИГРАТЬ С БОТАМИ</button>
       <button class="onlinebtn" disabled aria-disabled="true" title="Онлайн-режим появится позже">🌐 ОНЛАЙН — СКОРО</button>
     </div>
-    <div class="hint">Коснись карты, чтобы выбрать, ещё раз — чтобы сходить.<br>Или просто свайпни карту вверх.</div>
+    <div class="hint">Коснись карты, чтобы выбрать, ещё раз — чтобы сходить. Или свайпни карту вверх.<br>На ход — 30 секунд, через 10 секунд появится подсказка. Подкидывать можно по кругу.</div>
   </div>
 </section>
 
@@ -335,7 +389,8 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
   <div class="status">
     <span class="pill" id="roundLabel">ПОДКИДНОЙ</span>
     <span class="pill">Колода: <b id="deckLabel">36</b></span>
-    <span class="pill trump">Козырь: <b id="trumpLabel">♠</b></span>
+    <span class="pill trump" id="trumpPill" title="Козырная масть">Козырь: <b id="trumpLabel">♠</b></span>
+    <span class="pill timer" id="timerPill" title="Время на ход">⏱ <b id="timerNum">30</b></span>
   </div>
   <div id="stage">
     <div id="table">
@@ -349,6 +404,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
       </div>
       <div id="tablecards"></div>
       <div id="banner">Игра началась!</div>
+      <div id="hint" role="status"></div>
       <div id="message"></div>
     </div>
     <div id="seats"></div>
@@ -362,7 +418,7 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
     <div id="me"></div>
     <div id="hand"></div>
   </div>
-  <div class="footer">Коснись карты для выбора, ещё раз — для хода. Свайп вверх — тоже ход.</div>
+  <div class="footer">Коснись карты — выбор, ещё раз — ход. Свайп вверх — тоже ход.</div>
 </section>
 </div>
 
@@ -390,19 +446,21 @@ const BOT_COLORS=[
 /* позиции соперников вокруг стола: [left%, top%] для каждого числа игроков */
 const SEATS={
  2:[[50,10]],
- 3:[[22,10],[78,10]],
- 4:[[13,42],[50,10],[87,42]],
- 5:[[13,44],[28,10],[72,10],[87,44]],
- 6:[[13,44],[24,10],[50,8],[76,10],[87,44]]
+ 3:[[17,10],[83,10]],
+ 4:[[11,44],[50,10],[89,44]],
+ 5:[[11,46],[26,10],[74,10],[89,46]],
+ 6:[[11,46],[23,10],[50,9],[77,10],[89,46]]
 };
 /* Темп задаётся отдельно от правил: спокойный режим включён по умолчанию. */
 const SPEEDS={
-  calm:{think:[1400,1800],afterCard:1050,roundEnd:1750,flash:2200,cardAnim:480,bannerAnim:460},
-  normal:{think:[950,1250],afterCard:700,roundEnd:1200,flash:1700,cardAnim:420,bannerAnim:400},
-  fast:{think:[600,800],afterCard:380,roundEnd:700,flash:1200,cardAnim:350,bannerAnim:350}
+  calm:{think:[2400,3200],afterCard:1000,roundEnd:2500,flash:2800,cardAnim:520,bannerAnim:500},
+  normal:{think:[1400,1800],afterCard:800,roundEnd:1750,flash:2200,cardAnim:480,bannerAnim:460},
+  fast:{think:[900,1200],afterCard:550,roundEnd:1100,flash:1600,cardAnim:420,bannerAnim:400}
 };
 let state=null,selected=null,botTimer=null,paceTimer=null,flashTimer=null,inputLocked=false;
 let chosenMode='throw',chosenCount=3,chosenSpeed='calm',lastBanner='',freshCardId=null,gameSeq=0;
+const TURN_SECONDS=30,HINT_AFTER_SECONDS=10,TIMER_CIRC=2*Math.PI*29;
+let turnInterval=null,turnDeadline=0,hintShown=false,hintCardId=null,hintText='',hintAction=null;
 
 function pace(){return SPEEDS[state?state.speed:chosenSpeed]||SPEEDS.calm}
 function thinkDelay(){const range=pace().think;return Math.round(range[0]+Math.random()*(range[1]-range[0]))}
@@ -413,7 +471,109 @@ function setSpeedVisual(speed){
 }
 function clearTimers(){
   clearTimeout(botTimer);clearTimeout(paceTimer);clearTimeout(flashTimer);
-  botTimer=null;paceTimer=null;flashTimer=null;
+  botTimer=null;paceTimer=null;flashTimer=null;stopTurnTimer();
+}
+/* ---------- таймер хода: 30 секунд, подсказка через 10 ---------- */
+function remainingSeconds(){
+  if(!state||state.finished||state.resolving||!turnDeadline)return null;
+  return Math.max(0,Math.min(TURN_SECONDS,(turnDeadline-Date.now())/1000));
+}
+function updateTimerUI(){
+  const rem=remainingSeconds(),num=rem===null?'—':String(Math.ceil(rem)),urgent=rem!==null&&rem<=5;
+  const pill=$('timerPill');
+  if(pill){$('timerNum').textContent=num;pill.classList.toggle('urgent',urgent)}
+  document.querySelectorAll('[data-timer-num]').forEach(el=>{
+    el.textContent=num;el.classList.toggle('urgent',urgent);
+  });
+  document.querySelectorAll('[data-timer-ring]').forEach(el=>{
+    el.classList.toggle('urgent',urgent);
+    const arc=el.querySelector('.arc');
+    if(arc)arc.style.strokeDashoffset=String(TIMER_CIRC*(1-(rem===null?0:rem/TURN_SECONDS)));
+  });
+}
+function updateHintUI(){
+  const el=$('hint');
+  if(el){el.textContent=hintShown?hintText:'';el.classList.toggle('show',hintShown&&!!hintText)}
+  document.querySelectorAll('#hand .card').forEach(cardEl=>{
+    cardEl.classList.toggle('hinted',hintShown&&cardEl.dataset.cardId===hintCardId);
+  });
+  $('take').classList.toggle('hintpulse',hintShown&&hintAction==='take');
+  $('beat').classList.toggle('hintpulse',hintShown&&hintAction==='pass');
+  $('transfer').classList.toggle('hintpulse',hintShown&&hintAction==='transfer');
+}
+function resetHint(){hintShown=false;hintCardId=null;hintText='';hintAction=null}
+function stopTurnTimer(){
+  clearInterval(turnInterval);turnInterval=null;turnDeadline=0;resetHint();
+}
+function startTurnTimer(delayMs){
+  clearInterval(turnInterval);turnInterval=null;resetHint();updateHintUI();
+  if(!state||state.finished||state.resolving){turnDeadline=0;updateTimerUI();return}
+  turnDeadline=Date.now()+(delayMs||0)+TURN_SECONDS*1000;
+  updateTimerUI();
+  const seq=gameSeq;
+  turnInterval=setInterval(()=>tickTurnTimer(seq),200);
+}
+function tickTurnTimer(seq){
+  if(seq!==gameSeq||!state||state.finished||state.resolving){stopTurnTimer();updateTimerUI();updateHintUI();return}
+  const rem=remainingSeconds();
+  updateTimerUI();
+  if(rem===null)return;
+  if(activeIndex()===0&&!hintShown&&rem<=TURN_SECONDS-HINT_AFTER_SECONDS)showHint();
+  if(rem<=0)handleTurnTimeout();
+}
+function timerHTML(){
+  const rem=remainingSeconds(),shown=rem===null?TURN_SECONDS:rem,urgent=shown<=5;
+  return '<svg class="timerring'+(urgent?' urgent':'')+'" data-timer-ring viewBox="0 0 64 64" aria-hidden="true">'+
+    '<circle class="track" cx="32" cy="32" r="29"></circle>'+
+    '<circle class="arc" cx="32" cy="32" r="29" style="stroke-dasharray:'+TIMER_CIRC.toFixed(1)+
+    ';stroke-dashoffset:'+(TIMER_CIRC*(1-shown/TURN_SECONDS)).toFixed(1)+'"></circle></svg>'+
+    '<div class="timernum'+(urgent?' urgent':'')+'" data-timer-num>'+Math.ceil(shown)+'</div>';
+}
+function cardLabel(card){return card.rank+card.suit}
+function showHint(){
+  if(!state||activeIndex()!==0)return;
+  hintShown=true;hintCardId=null;hintAction=null;
+  if(state.phase==='attack'){
+    const card=botChooseAttack(0);
+    if(card){hintCardId=card.id;hintText='💡 Подсказка: ходите '+cardLabel(card)}
+    else hintText='💡 Подсказка: ходить нечем';
+  }else if(state.phase==='defend'){
+    const beat=botChooseDefense(0);
+    const transfers=state.players[0].hand.filter(c=>canTransfer(c,0))
+      .sort((a,b)=>isTrump(a)!==isTrump(b)?(isTrump(a)?1:-1):value(a)-value(b));
+    const transfer=transfers[0]||null;
+    if(transfer&&(!beat||(isTrump(beat)&&!isTrump(transfer)))){
+      hintCardId=transfer.id;hintAction='transfer';
+      hintText='💡 Подсказка: переведите '+cardLabel(transfer);
+    }else if(beat){
+      hintCardId=beat.id;hintText='💡 Подсказка: бейте '+cardLabel(beat);
+    }else{
+      hintAction='take';hintText='💡 Подсказка: бить нечем — нажмите «Взять»';
+    }
+  }else if(state.phase==='throw'){
+    const card=botChooseAttack(0);
+    if(card){hintCardId=card.id;hintText='💡 Подсказка: можно подкинуть '+cardLabel(card)}
+    else{hintAction='pass';hintText='💡 Подсказка: подкинуть нечем — нажмите «Пропустить»'}
+  }
+  updateHintUI();
+}
+function handleTurnTimeout(){
+  if(!state||state.finished||state.resolving)return;
+  clearInterval(turnInterval);turnInterval=null;
+  clearTimeout(botTimer);botTimer=null;
+  clearTimeout(paceTimer);paceTimer=null;
+  inputLocked=false;
+  const player=activeIndex();
+  if(state.phase==='defend'){requestRoundEnd(false,player,true);return}
+  if(state.phase==='throw'){doPassThrow(player,true);return}
+  /* первая атака: автоматически младшей допустимой картой, предпочтительно не козырем */
+  const card=botChooseAttack(player);
+  if(card&&dispatchAction({type:'attack',player,cardId:card.id})){
+    flash('Время вышло! ⏱');render();return;
+  }
+  state.attacker=next(player);state.defender=next(state.attacker);
+  state.message='Время вышло. Ход переходит к игроку '+state.players[state.attacker].name;
+  startTurnTimer(pace().afterCard);flash('Время вышло! ⏱');queueNextTurn();
 }
 
 /* ---------- игровое ядро: состояние и правила без отрисовки ---------- */
@@ -431,7 +591,28 @@ function sortHand(hand,trumpSuit){
   });
 }
 function beats(attack,defense){if(attack.suit===defense.suit)return value(defense)>value(attack);return isTrump(defense)&&!isTrump(attack)}
-function activeIndex(){return (state.phase==='attack'||state.phase==='throw')?state.attacker:state.defender}
+function activeIndex(){
+  if(state.phase==='defend')return state.defender;
+  if(state.phase==='throw')return state.throwTurn==null?state.attacker:state.throwTurn;
+  return state.attacker;
+}
+/* Игроки, которые могут подкидывать: все, кроме защитника, по кругу от атакующего. */
+function eligibleThrowers(){
+  const order=[];
+  for(let k=0;k<state.players.length;k++){
+    const i=(state.attacker+k)%state.players.length;
+    if(i!==state.defender&&state.players[i].hand.length>0)order.push(i);
+  }
+  return order;
+}
+function beginThrowCircle(){
+  const eligible=eligibleThrowers();
+  state.throwPasses=0;
+  state.throwTurn=eligible.length?eligible[0]:state.attacker;
+  state.message=state.throwTurn===0
+    ?'Все карты отбиты. Ваша очередь подкинуть или пропустить.'
+    :'Все карты отбиты. '+state.players[state.throwTurn].name+' может подкинуть.';
+}
 
 function createInitialState(options){
   const count=options.count,deck=makeDeck();
@@ -447,6 +628,7 @@ function createInitialState(options){
   players.forEach(p=>sortHand(p.hand,trump));
   return {mode:options.mode,speed:options.speed,players,deck,trump,trumpCard,
     attacker:first,defender:(first+1)%count,table:[],phase:'attack',roundLimit:6,
+    throwTurn:first,throwPasses:0,
     discard:0,flash:'',message:'Первый ход — у игрока с младшим козырем.',
     resolving:false,pendingDefended:null,finished:false,result:null};
 }
@@ -457,7 +639,8 @@ function startGame(){
   setSpeedVisual(state.speed);
   $('setup').style.display='none';$('game').style.display='flex';
   $('overlay').style.display='none';$('restartTop').style.display='inline-flex';
-  render();if(state.attacker!==0)scheduleBot();
+  render();startTurnTimer(0);updateTimerUI();
+  if(state.attacker!==0)scheduleBot();
 }
 function tableRanks(){const r=[];state.table.forEach(p=>{r.push(p.attack.rank);if(p.defense)r.push(p.defense.rank)});return r}
 function canAdd(card){
@@ -501,12 +684,12 @@ function applyDefend(card,player){
   state.message=state.players[player].name+' отбивает: '+card.rank+card.suit;
   if(state.table.every(p=>p.defense)){
     state.phase='throw';
-    state.message='Все карты отбиты. Можно подкинуть или нажать «Бито».';
+    beginThrowCircle();
   }
   return true;
 }
 function applyThrow(card,player){
-  if(state.finished||state.resolving||state.phase!=='throw'||player!==state.attacker)return false;
+  if(state.finished||state.resolving||state.phase!=='throw'||player!==state.throwTurn)return false;
   if(!canAdd(card)||!removeFromHand(card,player))return false;
   state.table.push({attack:card,defense:null});state.phase='defend';
   state.message=state.players[player].name+' подкидывает: '+card.rank+card.suit;
@@ -565,27 +748,33 @@ function queueNextTurn(){
     if(seq!==gameSeq||!state)return;
     inputLocked=false;
     if(state.finished){render();return}
+    if(state.phase==='throw'&&eligibleThrowers().length===0){
+      requestRoundEnd(true,state.attacker);return;
+    }
     if(needsBot)scheduleBot();
     else{state.flash='';render()}
   },pace().afterCard);
 }
 function finishRound(defended){
   resolveRound(defended);
-  inputLocked=false;selected=null;freshCardId=null;render();
+  inputLocked=false;selected=null;freshCardId=null;
+  if(state.finished)stopTurnTimer();else startTurnTimer(0);
+  render();updateTimerUI();updateHintUI();
   if(!state.finished&&state.attacker!==0)scheduleBot();
 }
-function requestRoundEnd(defended,player){
+function requestRoundEnd(defended,player,timedOut){
   if(state.finished||state.resolving)return false;
   if(defended){
-    if(state.phase!=='throw'||state.attacker!==player||state.table.length===0||
+    if(state.phase!=='throw'||state.table.length===0||
        state.table.some(pair=>!pair.defense))return false;
   }else if(state.phase!=='defend'||state.defender!==player)return false;
 
   state.resolving=true;state.pendingDefended=defended;selected=null;inputLocked=true;
-  flash(defended?'Бито! ✓':(player===0?'Вы берёте карты':state.players[player].name+' берёт карты'),
-        pace().roundEnd);
+  stopTurnTimer();
+  const endText=defended?'Бито! ✓':(player===0?'Вы берёте карты':state.players[player].name+' берёт карты');
+  flash(timedOut?'Время вышло! ⏱ '+endText:endText,pace().roundEnd);
   state.message=defended?'Карты уходят в отбой…':'Карты со стола перейдут в руку…';
-  render();
+  render();updateTimerUI();updateHintUI();
   const seq=gameSeq;
   clearTimeout(paceTimer);
   paceTimer=setTimeout(()=>{
@@ -597,10 +786,31 @@ function requestRoundEnd(defended,player){
 }
 /* Единая точка входа для действий человека и ботов. Позже сюда же можно
    подключить события от сервера с комнатами, не меняя правила и отрисовку. */
+/* Пропуск подкидывания: очередь идёт дальше по кругу, полный круг без
+   подкидываний завершает раунд «Бито». */
+function doPassThrow(player,timedOut){
+  if(!state||state.finished||state.resolving||state.phase!=='throw'||player!==state.throwTurn)return false;
+  const eligible=eligibleThrowers();
+  state.throwPasses=(state.throwPasses||0)+1;
+  selected=null;
+  if(eligible.length===0||state.throwPasses>=eligible.length){
+    return requestRoundEnd(true,player,timedOut);
+  }
+  const idx=eligible.indexOf(player);
+  state.throwTurn=eligible[(idx+1)%eligible.length];
+  state.message=state.throwTurn===0
+    ?'Ваша очередь подкинуть или пропустить.'
+    :state.players[state.throwTurn].name+' может подкинуть.';
+  startTurnTimer(pace().afterCard);
+  if(timedOut)flash('Время вышло! ⏱');
+  queueNextTurn();
+  return true;
+}
 function dispatchAction(action){
   if(!state||state.finished||state.resolving||inputLocked)return false;
   if(action.type==='take')return requestRoundEnd(false,action.player);
   if(action.type==='beat')return requestRoundEnd(true,action.player);
+  if(action.type==='passThrow')return doPassThrow(action.player,false);
   const card=state.players[action.player].hand.find(c=>c.id===action.cardId);
   if(!card)return false;
   let ok=false;
@@ -610,6 +820,9 @@ function dispatchAction(action){
   else if(action.type==='transfer')ok=applyTransfer(card,action.player);
   if(!ok)return false;
   selected=null;freshCardId=card.id;
+  /* Каждое новое решение — новые 30 секунд и новый отсчёт до подсказки.
+     В том числе после каждого подкидывания таймер возвращается к 30. */
+  startTurnTimer(pace().afterCard);
   if(action.type==='transfer')flash('Перевод! ↪');
   queueNextTurn();
   return true;
@@ -632,11 +845,13 @@ function bannerText(){
   const a=state.players[state.attacker].name,d=state.players[state.defender].name;
   if(state.phase==='attack')return state.attacker===0?'Ваш ход — ходите!':'Ходит '+a;
   if(state.phase==='defend')return state.defender===0?'Отбивайтесь или берите!':d+' отбивается…';
-  return state.attacker===0?'Подкиньте или «Бито»':a+' решает: подкинуть?';
+  const t=state.players[activeIndex()].name;
+  return activeIndex()===0?'Ваша очередь подкинуть':t+' может подкинуть';
 }
 function canPlay(card){
   if(state.finished||state.resolving||inputLocked)return false;
-  if((state.phase==='attack'||state.phase==='throw')&&state.attacker===0)return canAdd(card);
+  if(state.phase==='attack'&&state.attacker===0)return canAdd(card);
+  if(state.phase==='throw'&&state.throwTurn===0)return canAdd(card);
   if(state.phase==='defend'&&state.defender===0){
     const pair=state.table.find(p=>!p.defense);
     return (pair&&beats(pair.attack,card))||canTransfer(card,0);
@@ -651,6 +866,7 @@ function render(){
   $('roundLabel').textContent=state.mode==='throw'?'ПОДКИДНОЙ':'ПЕРЕВОДНОЙ';
   $('deckLabel').textContent=state.deck.length;
   $('trumpLabel').textContent=state.trump;
+  $('trumpPill').classList.toggle('red','♥♦'.includes(state.trump));
   if(state.finished&&state.result){
     const result=state.result;
     $('resultIcon').textContent=result.draw?'🤝':(result.loserHuman?'🃏':'🏆');
@@ -666,13 +882,15 @@ function render(){
   /* колода и козырь слева */
   const dz=$('deckZone');
   if(state.deck.length>0){
-    dz.innerHTML='<div class="deckstack"><div class="card trumpunder'+
+    dz.innerHTML='<div class="deckstack"><div class="card trumpunder istrump'+
       ('♥♦'.includes(state.trump)?' red':'')+'">'+cardHTML(state.trumpCard)+'</div>'+
       '<div class="back"></div><div class="back"></div><div class="back">'+state.deck.length+'</div></div>';
-    $('deckCaption').textContent='КОЛОДА · '+state.deck.length;
+    $('deckCaption').innerHTML='КОЛОДА · '+state.deck.length+'<br>КОЗЫРЬ <span class="tsuit'+
+      ('♥♦'.includes(state.trump)?' red':'')+'">'+state.trump+'</span>';
   }else{
-    dz.innerHTML='<div class="deckempty">'+state.trump+'</div>';
-    $('deckCaption').textContent='КОЗЫРЬ '+state.trump;
+    dz.innerHTML='<div class="deckempty'+('♥♦'.includes(state.trump)?' red':'')+'">'+state.trump+'</div>';
+    $('deckCaption').innerHTML='КОЗЫРЬ <span class="tsuit'+
+      ('♥♦'.includes(state.trump)?' red':'')+'">'+state.trump+'</span>';
   }
   /* отбой справа */
   $('discardPile').className='discardpile'+(state.discard>0?' full':'');
@@ -691,9 +909,11 @@ function render(){
       const rot=(k-(backs-1)/2)*13;
       fan+='<i style="transform:rotate('+rot+'deg)"></i>';
     }
-    const role=p.hand.length===0?'ВЫШЕЛ':(i===state.attacker?'⚔ ХОДИТ':(i===state.defender?'🛡 ОТБИВАЕТСЯ':''));
+    const role=p.hand.length===0?'ВЫШЕЛ':
+      (state.phase==='throw'&&i===state.throwTurn?'МОЖЕТ ПОДКИДНУТЬ':
+      (i===state.attacker?'⚔ ХОДИТ':(i===state.defender?'🛡 ОТБИВАЕТСЯ':'')));
     el.innerHTML='<div class="fanbacks">'+fan+'</div>'+
-      '<div class="avatarwrap">'+(act===i&&!state.finished?'<div class="ring"></div>':'')+
+      '<div class="avatarwrap">'+(act===i&&!state.finished&&!state.resolving?timerHTML():'')+
       '<div class="avatar" style="background:'+BOT_COLORS[i-1]+'">'+BOT_FACES[i-1]+'</div>'+
       '<div class="badge">'+p.hand.length+'</div></div>'+
       '<span class="name">'+p.name+'</span>'+
@@ -726,14 +946,14 @@ function render(){
   /* свой аватар */
   const me=$('me'),human=state.players[0];
   me.className=isHumanTurn()?'active':'';
-  me.innerHTML='<div class="avatarwrap">'+(isHumanTurn()?'<div class="ring"></div>':'')+
+  me.innerHTML='<div class="avatarwrap">'+(isHumanTurn()&&!state.resolving?timerHTML():'')+
     '<div class="avatar" style="background:linear-gradient(160deg,#b07dff,#6d3bd1)">😎</div>'+
     '<div class="badge">'+human.hand.length+'</div></div><span class="name">Вы</span>';
 
   /* рука веером */
   const handEl=$('hand');handEl.innerHTML='';
   const hand=human.hand,n=hand.length,turn=canInteract();
-  const overlap=n<=6?17:n<=9?23:n<=12?31:37;
+  const overlap=n<=6?36:n<=9?42:n<=12?48:54;
   hand.forEach((card,i)=>{
     const el=renderCard(card);
     const mid=(n-1)/2,rot=(i-mid)*Math.min(5,26/Math.max(n,1));
@@ -741,6 +961,8 @@ function render(){
     el.style.setProperty('--lift',(Math.abs(i-mid)*2.2).toFixed(1)+'px');
     if(i>0)el.style.marginLeft='-'+overlap+'px';
     el.style.zIndex=i+1;
+    el.dataset.cardId=card.id;
+    if(hintShown&&hintCardId===card.id)el.classList.add('hinted');
     if(selected===card.id)el.classList.add('selected');
     if(turn){if(canPlay(card))el.classList.add('playable');else el.classList.add('dim')}
     el.addEventListener('click',()=>{
@@ -758,13 +980,15 @@ function render(){
   /* кнопки действий */
   const interact=canInteract();
   $('take').disabled=!interact||state.defender!==0||state.phase!=='defend';
-  $('beat').disabled=!interact||state.attacker!==0||state.phase!=='throw'||state.table.length===0||
+  $('beat').textContent=state.phase==='throw'?'ПРОПУСТИТЬ':'БИТО ✓';
+  $('beat').disabled=!interact||state.throwTurn!==0||state.phase!=='throw'||state.table.length===0||
     state.table.some(p=>!p.defense);
   const tr=$('transfer');
   tr.style.display=state.mode==='transfer'?'':'none';
   tr.disabled=!interact||state.defender!==0||state.phase!=='defend'||
     !hand.some(c=>canTransfer(c,0));
 
+  updateTimerUI();updateHintUI();
   /* Анимация новой карты проигрывается один раз, а не при каждой отрисовке. */
   freshCardId=null;
 }
@@ -778,7 +1002,7 @@ function playCard(card){
     if(dispatchAction({type:'defend',player:0,cardId:card.id}))return true;
     return dispatchAction({type:'transfer',player:0,cardId:card.id});
   }
-  if(state.phase==='throw'&&state.attacker===0)
+  if(state.phase==='throw'&&state.throwTurn===0)
     return dispatchAction({type:'throw',player:0,cardId:card.id});
   return false;
 }
@@ -809,11 +1033,11 @@ function chooseBotAction(){
     const card=botChooseDefense(player);
     return card?{type:'defend',player,cardId:card.id}:{type:'take',player};
   }
-  if(state.phase==='throw'&&state.attacker!==0){
-    const player=state.attacker,card=botChooseAttack(player);
+  if(state.phase==='throw'&&state.throwTurn!==0){
+    const player=state.throwTurn,card=botChooseAttack(player);
     return card&&Math.random()<0.85
       ?{type:'throw',player,cardId:card.id}
-      :{type:'beat',player};
+      :{type:'passThrow',player};
   }
   return null;
 }
@@ -823,6 +1047,7 @@ function performBotAction(){
   if(action.type==='pass'){
     state.attacker=next(action.player);state.defender=next(state.attacker);
     state.message='Ход переходит к игроку '+state.players[state.attacker].name;
+    startTurnTimer(pace().afterCard);
     queueNextTurn();return;
   }
   dispatchAction(action);
@@ -872,7 +1097,7 @@ $('restartTop').addEventListener('click',toLobby);
 $('toLobby').addEventListener('click',toLobby);
 $('newGame').addEventListener('click',startGame);
 $('take').addEventListener('click',()=>dispatchAction({type:'take',player:0}));
-$('beat').addEventListener('click',()=>dispatchAction({type:'beat',player:0}));
+$('beat').addEventListener('click',()=>dispatchAction({type:'passThrow',player:0}));
 $('transfer').addEventListener('click',()=>{
   if(!selected||!state)return;
   dispatchAction({type:'transfer',player:0,cardId:selected});
