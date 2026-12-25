@@ -2,59 +2,97 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090711">
-  <meta name="description" content="QVZR GAMES — игры для компании.">
-  <title>QVZR GAMES</title>
-  <style>
-    :root{color-scheme:dark;--bg:#090711;--panel:#141020;--purple:#a855f7;--pink:#ec4899;--gold:#f5c46a;--muted:#a59bb5}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#28133d 0%,#100b1b 42%,var(--bg) 78%);color:#fff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:flex;justify-content:center}
-    main{width:min(100%,520px);padding:30px 20px 42px;display:flex;flex-direction:column;min-height:100vh}
-    header{text-align:center;padding:34px 0 42px}
-    .mark{font-size:13px;letter-spacing:.42em;color:var(--gold);font-weight:800}
-    h1{font-size:clamp(38px,11vw,56px);letter-spacing:.06em;margin:12px 0 8px;font-weight:900;text-shadow:0 0 24px #a855f766}
-    .tagline{color:var(--muted);font-size:14px;letter-spacing:.08em}
-    .section{font-size:11px;letter-spacing:.24em;color:var(--muted);font-weight:800;margin:0 0 14px}
-    .games{display:grid;gap:14px}
-    .game{position:relative;text-align:left;width:100%;border:1px solid #6f3a91;background:linear-gradient(135deg,#21152f,#110d1b 75%);border-radius:20px;padding:22px;color:white;overflow:hidden;box-shadow:0 8px 32px #0005}
-    .game:before{content:"";position:absolute;width:140px;height:140px;border-radius:50%;right:-45px;top:-55px;background:#a855f722;filter:blur(4px)}
-    .game h2{margin:0 0 8px;font-size:23px}
-    .game p{margin:0;color:#b9adc8;font-size:13px;line-height:1.5;max-width:290px}
-    .game .symbol{font-size:29px;margin-bottom:12px;display:block}
-    .status{display:inline-block;margin-top:16px;border:1px solid #8b5aa8;color:#d9b8f4;border-radius:30px;padding:6px 10px;font-size:10px;letter-spacing:.12em;font-weight:800}
-    .game.gold{border-color:#80612e;background:linear-gradient(135deg,#292012,#130f16 75%)}
-    .game.gold .status{border-color:#80612e;color:var(--gold)}
-    .bottom{margin-top:auto;text-align:center;padding-top:38px;color:#71677f;font-size:11px;letter-spacing:.12em}
-    .bottom b{color:#b88ae6}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090711">
+<title>QVZR GAMES</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090711;color:white;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:520px;min-height:100vh;margin:auto;padding:28px 18px 40px}
+header{text-align:center;padding:35px 0}
+.logo{color:#f5c46a;letter-spacing:5px;font-weight:800;font-size:12px}
+h1{font-size:42px;margin:12px 0;text-shadow:0 0 25px #a855f7}
+.sub{color:#a59bb5;font-size:13px}
+h2{font-size:23px}
+.card{background:linear-gradient(140deg,#21152f,#110d1b);border:1px solid #704292;border-radius:20px;padding:22px;margin:14px 0}
+.gold{border-color:#80612e}
+button,select{width:100%;padding:15px;margin-top:12px;border-radius:12px;border:1px solid #8854ad;background:#251534;color:white;font-size:16px}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(90deg,#8039bd,#bd42a2);font-weight:800}
+.back{background:#171020;border-color:#393044}
+.hidden{display:none}
+.muted{color:#a59bb5;font-size:13px;line-height:1.5}
+.pill{display:inline-block;border:1px solid #8b5aa8;border-radius:30px;padding:6px 10px;color:#d9b8f4;font-size:11px}
+footer{text-align:center;color:#71677f;font-size:11px;padding:35px 0}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="mark">PRESENTS</div>
-      <h1>QVZR GAMES</h1>
-      <div class="tagline">ИГРЫ ДЛЯ СВОЕЙ КОМПАНИИ</div>
-    </header>
-    <section>
-      <div class="section">ВЫБЕРИ ИГРУ</div>
-      <div class="games">
-        <article class="game" aria-label="Дурак, скоро">
-          <span class="symbol">♠</span>
-          <h2>Дурак</h2>
-          <p>Подкидной и переводной. Собирай друзей за одним виртуальным столом.</p>
-          <span class="status">СКОРО</span>
-        </article>
-        <article class="game gold" aria-label="Мафия, скоро">
-          <span class="symbol">◈</span>
-          <h2>Мафия</h2>
-          <p>Скрытые роли, подозрения и ночные решения. Кто здесь врёт?</p>
-          <span class="status">СКОРО</span>
-        </article>
-      </div>
-    </section>
-    <footer class="bottom">QVZR GAMES <b>•</b> ПЕРВАЯ ВЕРСИЯ</footer>
-  </main>
+<main>
+<section id="home">
+<header>
+<div class="logo">PRESENTS</div>
+<h1>QVZR GAMES</h1>
+<div class="sub">ИГРЫ ДЛЯ СВОЕЙ КОМПАНИИ</div>
+</header>
+<div class="muted">ВЫБЕРИ ИГРУ</div>
+<div class="card">
+<h2>♠ Дурак</h2>
+<p class="muted">Подкидной и переводной. Собирай друзей за одним столом.</p>
+<span class="pill">ПЕРВАЯ ИГРА</span>
+<button class="primary" onclick="openGame()">ИГРАТЬ</button>
+</div>
+<div class="card gold">
+<h2>◈ Мафия</h2>
+<p class="muted">Скрытые роли, подозрения и ночные решения.</p>
+<span class="pill">СКОРО</span>
+</div>
+<footer>QVZR GAMES • ПЕРВАЯ ВЕРСИЯ</footer>
+</section>
+
+<section id="game" class="hidden">
+<header>
+<div class="logo">QVZR GAMES</div>
+<h1>ДУРАК ♠</h1>
+<div class="sub">СОЗДАЙ СВОЮ ИГРУ</div>
+</header>
+<div class="card">
+<h2>Выбери режим</h2>
+<select id="mode">
+<option value="throw">Подкидной дурак</option>
+<option value="transfer">Переводной дурак</option>
+</select>
+<h2>Количество игроков</h2>
+<select id="players">
+<option value="2">2 игрока</option>
+<option value="3">3 игрока</option>
+<option value="4" selected>4 игрока</option>
+<option value="5">5 игроков</option>
+<option value="6">6 игроков</option>
+</select>
+<button class="primary" onclick="startGame()">СОЗДАТЬ ИГРУ</button>
+<button class="back" onclick="goHome()">НАЗАД</button>
+</div>
+<div id="result" class="card hidden"></div>
+</section>
+</main>
+<script>
+function openGame(){
+document.getElementById('home').classList.add('hidden');
+document.getElementById('game').classList.remove('hidden');
+}
+function goHome(){
+document.getElementById('game').classList.add('hidden');
+document.getElementById('home').classList.remove('hidden');
+document.getElementById('result').classList.add('hidden');
+}
+function startGame(){
+const mode=document.getElementById('mode').value;
+const players=document.getElementById('players').value;
+const result=document.getElementById('result');
+result.classList.remove('hidden');
+result.innerHTML='<h2>♠ Игра настроена!</h2><p class="muted">Режим: '+(mode==='throw'?'Подкидной':'Переводной')+'</p><p class="muted">Игроков: '+players+'</p><p class="muted">Следующий этап: раздача карт и игровой стол.</p>';
+}
+</script>
 </body>
 </html>
