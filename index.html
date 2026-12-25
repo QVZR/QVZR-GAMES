@@ -1,110 +1,157 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090711">
 <title>QVZR GAMES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090711;color:white;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-main{max-width:560px;margin:auto;padding:20px;min-height:100vh}
-header{text-align:center;padding:24px 0}
-h1{font-size:38px;margin:10px;color:#d9a8ff;text-shadow:0 0 20px #a855f7}
-.sub,.muted{color:#a59bb5;font-size:13px}
-.card{background:#171020;border:1px solid #704292;border-radius:18px;padding:17px;margin:14px 0}
-button,select{background:#281638;color:white;border:1px solid #8854ad;border-radius:11px;padding:13px;font-size:15px}
-button{cursor:pointer}
-button:disabled{opacity:.35}
+body{margin:0;background:#090711;color:white;font-family:-apple-system,BlinkMacSystemFont,sans-serif;overflow-x:hidden}
+button{font:inherit}
+#home,#setup,#game{max-width:600px;margin:auto;padding:18px}
+header{text-align:center;padding:25px 0}
+h1{font-size:38px;color:#d9a8ff;text-shadow:0 0 20px #a855f7;margin:10px}
+.muted{color:#a59bb5;font-size:12px}
+.panel{background:#171020;border:1px solid #704292;border-radius:17px;padding:16px;margin:12px 0}
+button,select{background:#281638;color:white;border:1px solid #8854ad;border-radius:11px;padding:13px}
 .primary{background:#853dbb;font-weight:bold}
+.wide{width:100%;margin-top:12px}
 .hidden{display:none!important}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row button{flex:1}
-#hand{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;min-height:95px}
-.playing-card{width:53px;height:76px;background:#f7f1e8;color:#171020;border:2px solid #c9b9d1;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between;padding:5px;font-weight:bold;font-size:17px}
-.playing-card.red{color:#d52b45}
-.playing-card.selected{border:3px solid #c18aff;transform:translateY(-8px)}
-.playing-card:disabled{opacity:1}
-#table{min-height:110px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center}
-.slot{width:55px;height:78px;border:1px dashed #765b87;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#8f809b}
-.info{text-align:center;line-height:1.7}
-footer{text-align:center;color:#71677f;font-size:11px;padding:25px}
+#game{padding:10px;max-width:700px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 4px}
+.brand{font-weight:900;color:#d9a8ff;letter-spacing:2px}
+.counter{background:#21152f;border:1px solid #704292;border-radius:10px;padding:8px 11px;font-size:12px}
+.opponent{text-align:center;padding:12px}
+.avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;margin:auto;background:#352044;border:1px solid #a855f7;font-size:21px}
+.opponent-name{font-size:13px;margin:5px}
+.opponent-cards{display:flex;justify-content:center;gap:4px;margin:8px}
+.back-card{width:23px;height:34px;border-radius:5px;border:1px solid #b17bdf;background:repeating-linear-gradient(45deg,#281638,#281638 4px,#48245f 4px,#48245f 7px)}
+#table-area{position:relative;min-height:260px;margin:8px 0;border:2px solid #5b3471;border-radius:30px;background:radial-gradient(ellipse,#164c3a 0%,#103728 55%,#0b211d 100%);box-shadow:inset 0 0 35px #0008,0 0 18px #7c3cb044;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.table-label{position:absolute;top:12px;color:#b5d5c3;font-size:10px;letter-spacing:2px}
+#pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:35px 10px 15px}
+.pair{position:relative;width:67px;height:100px}
+.card{width:67px;height:96px;border-radius:9px;background:#fffaf0;color:#171020;border:1px solid #d5c9b9;box-shadow:0 4px 10px #0008;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-size:20px;font-weight:800;touch-action:none;user-select:none}
+.card.red{color:#d52b45}
+.card.small{width:54px;height:77px;font-size:16px}
+.card-back{background:repeating-linear-gradient(45deg,#2c1740,#2c1740 5px,#58316f 5px,#58316f 9px);border:2px solid #c18aff;color:white}
+.defense{position:absolute;left:17px;top:12px;transform:rotate(8deg)}
+#deck-info{display:flex;justify-content:space-around;align-items:center;gap:8px;margin:10px 0}
+.deck-box{text-align:center;background:#171020;border:1px solid #543369;border-radius:12px;padding:8px 12px;font-size:12px;min-width:85px}
+.trump-card{margin:auto}
+#players-info{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.player-pill{font-size:11px;background:#21152f;border:1px solid #543369;border-radius:20px;padding:7px 10px}
+.player-pill.active{border-color:#e4b85d;color:#ffe1a0}
+#hand-area{padding:12px 4px 5px}
+.hand-title{display:flex;justify-content:space-between;color:#c5b5d3;font-size:12px;margin-bottom:10px}
+#hand{display:flex;gap:7px;overflow-x:auto;overflow-y:visible;padding:12px 5px 18px;min-height:112px;align-items:flex-end;scrollbar-width:thin}
+.hand-card{flex:0 0 57px;width:57px;height:84px;font-size:17px;cursor:grab}
+.hand-card:active{cursor:grabbing}
+.hand-card.dragging{opacity:.35}
+#message{text-align:center;min-height:35px;color:#e3c9f8;font-size:13px;padding:8px}
+.controls{display:flex;gap:8px}
+.controls button{flex:1}
+#drop-hint{position:absolute;bottom:10px;font-size:11px;color:#b5d5c3;opacity:.8}
 </style>
 </head>
 <body>
-<main>
+
 <section id="home">
 <header>
-<div class="sub">PRESENTS</div>
+<div class="muted">PRESENTS</div>
 <h1>QVZR GAMES</h1>
-<div class="sub">ИГРЫ ДЛЯ СВОЕЙ КОМПАНИИ</div>
+<div class="muted">ИГРЫ ДЛЯ СВОЕЙ КОМПАНИИ</div>
 </header>
-<div class="card">
+<div class="panel">
 <h2>♠ Дурак</h2>
-<p class="muted">Подкидной дурак против ботов.</p>
-<button class="primary" style="width:100%" onclick="showSetup()">ИГРАТЬ</button>
+<p class="muted">Подкидной дурак. Играй против бота.</p>
+<button class="primary wide" onclick="show('setup')">ИГРАТЬ</button>
 </div>
-<div class="card">
+<div class="panel">
 <h2>◈ Мафия</h2>
 <p class="muted">Скоро.</p>
 </div>
-<footer>QVZR GAMES</footer>
 </section>
 
 <section id="setup" class="hidden">
-<header><h1>ДУРАК ♠</h1><p class="muted">Настрой игру</p></header>
-<div class="card">
-<label>Количество игроков</label>
-<select id="players" style="width:100%;margin-top:10px">
-<option value="2">2 игрока</option>
-<option value="3">3 игрока</option>
-<option value="4" selected>4 игрока</option>
-<option value="5">5 игроков</option>
-<option value="6">6 игроков</option>
+<header><h1>ДУРАК ♠</h1><p class="muted">Настрой свою игру</p></header>
+<div class="panel">
+<label>Режим игры</label>
+<select id="mode" class="wide">
+<option value="throw">Подкидной</option>
+<option value="transfer">Переводной (пока в разработке)</option>
 </select>
-<button class="primary" style="width:100%;margin-top:16px" onclick="newGame()">РАЗДАТЬ КАРТЫ</button>
-<button style="width:100%;margin-top:10px" onclick="home()">НАЗАД</button>
+<button class="primary wide" onclick="startGame()">НАЧАТЬ ИГРУ</button>
+<button class="wide" onclick="show('home')">НАЗАД</button>
 </div>
 </section>
 
 <section id="game" class="hidden">
-<header>
-<div class="sub">QVZR GAMES</div>
-<h1>ДУРАК ♠</h1>
-<div class="sub" id="status">Игра началась</div>
-</header>
-<div class="card info" id="stats"></div>
-<div class="card">
-<div class="muted">ИГРОВОЙ СТОЛ</div>
-<div id="table"></div>
-<div class="row">
-<button onclick="takeCards()">ВЗЯТЬ</button>
-<button onclick="passTurn()">БИТО</button>
+<div class="topbar">
+<div class="brand">QVZR GAMES</div>
+<div class="counter">КОЛОДА: <b id="deck-count">24</b></div>
+</div>
+
+<div class="opponent">
+<div class="avatar">🤖</div>
+<div class="opponent-name">Соперник · Бот</div>
+<div class="muted">Карт: <b id="bot-count">6</b></div>
+<div class="opponent-cards" id="bot-cards"></div>
+</div>
+
+<div id="table-area">
+<div class="table-label">ИГРОВОЙ СТОЛ</div>
+<div id="pairs"></div>
+<div id="drop-hint">Перетащи карту сюда</div>
+</div>
+
+<div id="players-info">
+<div class="player-pill active" id="you-pill">ТЫ · 6 карт</div>
+<div class="player-pill" id="bot-pill">БОТ · 6 карт</div>
+</div>
+
+<div id="deck-info">
+<div class="deck-box">
+<div class="muted">КОЗЫРЬ</div>
+<div id="trump-display"></div>
+</div>
+<div class="deck-box">
+<div class="muted">ОСТАЛОСЬ В КОЛОДЕ</div>
+<b id="deck-remaining">24</b>
+</div>
+<div class="deck-box">
+<div class="muted">АТАКА / ЗАЩИТА</div>
+<b id="turn-display">АТАКА</b>
 </div>
 </div>
-<div class="card">
-<div class="muted">ТВОИ КАРТЫ</div>
+
+<div id="message">Перетащи карту на стол, чтобы походить.</div>
+
+<div id="hand-area">
+<div class="hand-title">
+<span>ТВОИ КАРТЫ</span>
+<span id="hand-count">6 карт</span>
+</div>
 <div id="hand"></div>
-<div class="row" style="margin-top:15px">
-<button class="primary" onclick="playCard()">ПОХОДИТЬ</button>
-<button onclick="defend()">ОТБИТЬСЯ</button>
 </div>
+
+<div class="controls">
+<button onclick="takeCards()">ВЗЯТЬ</button>
+<button class="primary" onclick="finishAttack()">БИТО</button>
 </div>
-<div class="card info" id="message">Твой ход.</div>
-<button style="width:100%" onclick="home()">ВЫЙТИ В МЕНЮ</button>
+<button class="wide" onclick="show('home')">ВЫЙТИ В МЕНЮ</button>
 </section>
-</main>
+
 <script>
 const suits=['♠','♥','♦','♣'];
 const ranks=['6','7','8','9','10','J','Q','K','A'];
-let deck=[],hands=[],trump='',selected=-1,attacker=0,defender=1,table=[],phase='attack',players=2,finished=false;
+let deck=[],you=[],bot=[],trump='',table=[];
+let phase='attack',selected=null,ended=false,botTurn=false;
 
 function show(id){
 ['home','setup','game'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
 }
-function home(){show('home')}
-function showSetup(){show('setup')}
 function shuffle(a){
 for(let i=a.length-1;i>0;i--){
 let j=Math.floor(Math.random()*(i+1));
@@ -112,108 +159,140 @@ let j=Math.floor(Math.random()*(i+1));
 }
 return a;
 }
-function strength(c){return ranks.indexOf(c.rank)}
+function power(c){return ranks.indexOf(c.rank)}
 function beats(a,b){
-if(a.suit===b.suit)return strength(a)>strength(b);
-return b.suit===trump&&a.suit!==trump;
+if(a.suit===b.suit)return power(a)>power(b);
+return a.suit===trump&&b.suit!==trump;
 }
-function newGame(){
-players=Number(document.getElementById('players').value);
+function startGame(){
+if(document.getElementById('mode').value==='transfer'){
+document.getElementById('mode').value='throw';
+alert('Переводной режим добавим отдельно. Сейчас запускаем подкидной.');
+}
 deck=shuffle(suits.flatMap(s=>ranks.map(r=>({suit:s,rank:r}))));
-hands=Array.from({length:players},()=>[]);
-for(let n=0;n<6;n++)for(let p=0;p<players;p++)hands[p].push(deck.pop());
-trump=deck[deck.length-1]?.suit||'♠';
-let lowest=Infinity;
-attacker=0;
-hands.forEach((h,p)=>h.forEach(c=>{
-if(c.suit===trump&&strength(c)<lowest){lowest=strength(c);attacker=p;}
-}));
-defender=(attacker+1)%players;
-table=[];selected=-1;phase='attack';finished=false;
-show('game');render();
-say('Игра началась. Ты ходишь первым, если определён козырь.');
+you=[];bot=[];
+for(let i=0;i<6;i++){you.push(deck.pop());bot.push(deck.pop());}
+trump=deck[deck.length-1].suit;
+table=[];phase='attack';ended=false;selected=null;botTurn=false;
+show('game');render();say('Твой ход. Перетащи карту на стол.');
+}
+function cardHTML(c,small=false){
+let red=c.suit==='♥'||c.suit==='♦';
+return '<div class="card '+(red?'red ':'')+(small?'small':'')+'"><span>'+c.rank+'</span><span>'+c.suit+'</span></div>';
+}
+function render(){
+document.getElementById('deck-count').textContent=deck.length;
+document.getElementById('deck-remaining').textContent=deck.length;
+document.getElementById('bot-count').textContent=bot.length;
+document.getElementById('hand-count').textContent=you.length+' карт';
+document.getElementById('you-pill').textContent='ТЫ · '+you.length+' карт';
+document.getElementById('bot-pill').textContent='БОТ · '+bot.length+' карт';
+document.getElementById('turn-display').textContent=phase==='attack'?'АТАКА':'ЗАЩИТА';
+document.getElementById('trump-display').innerHTML=cardHTML({rank:deck.length?deck[deck.length-1].rank:'?',suit:trump},true);
+let bc=document.getElementById('bot-cards');bc.innerHTML='';
+for(let i=0;i<bot.length;i++){
+let el=document.createElement('div');el.className='back-card';bc.appendChild(el);
+}
+let h=document.getElementById('hand');h.innerHTML='';
+you.sort((a,b)=>(a.suit===trump?-1:b.suit===trump?1:suits.indexOf(a.suit)-suits.indexOf(b.suit))||power(a)-power(b));
+you.forEach((c,i)=>{
+let el=document.createElement('div');
+el.innerHTML=cardHTML(c);
+let card=el.firstChild;card.classList.add('hand-card');card.dataset.index=i;
+card.addEventListener('pointerdown',dragStart);
+h.appendChild(card);
+});
+let p=document.getElementById('pairs');p.innerHTML='';
+table.forEach(pair=>{
+let wrap=document.createElement('div');wrap.className='pair';
+wrap.innerHTML=cardHTML(pair.attack);
+if(pair.defense){
+let d=document.createElement('div');d.innerHTML=cardHTML(pair.defense,true);
+d.firstChild.classList.add('defense');wrap.appendChild(d.firstChild);
+}
+p.appendChild(wrap);
+});
 }
 function say(t){document.getElementById('message').textContent=t}
-function render(){
-let red=s=>s==='♥'||s==='♦';
-document.getElementById('stats').innerHTML='Козырь: <b>'+trump+'</b> · В колоде: '+deck.length+'<br>Твои карты: '+hands[0].length+' · Бот: '+hands.slice(1).map(h=>h.length).join(' / ');
-document.getElementById('status').textContent=phase==='attack'?'Атака':'Защита';
-let h=document.getElementById('hand');h.innerHTML='';
-hands[0].forEach((c,i)=>{
-let b=document.createElement('button');
-b.className='playing-card '+(red(c.suit)?'red ':'')+(selected===i?'selected':'');
-b.innerHTML='<span>'+c.rank+'</span><span>'+c.suit+'</span>';
-b.onclick=()=>{selected=selected===i?-1:i;render()};
-h.appendChild(b);
-});
-let t=document.getElementById('table');t.innerHTML='';
-if(!table.length)t.innerHTML='<div class="slot">Пусто</div>';
-table.forEach(pair=>{
-let a=document.createElement('div');a.className='playing-card '+(red(pair.attack.suit)?'red':'');
-a.innerHTML=pair.attack.rank+'<br>'+pair.attack.suit;t.appendChild(a);
-let d=document.createElement('div');d.className='playing-card '+(pair.defense&&red(pair.defense.suit)?'red':'');
-d.innerHTML=pair.defense?pair.defense.rank+'<br>'+pair.defense.suit:'?';t.appendChild(d);
-});
+let drag=null;
+function dragStart(e){
+if(ended||botTurn)return;
+let el=e.currentTarget;
+let index=Number(el.dataset.index);
+drag={index,x:e.clientX,y:e.clientY,moved:false,el};
+el.setPointerCapture(e.pointerId);
+el.addEventListener('pointermove',dragMove);
+el.addEventListener('pointerup',dragEnd,{once:true});
 }
-function playCard(){
-if(finished||selected<0)return;
-let c=hands[0][selected];
-if(phase!=='attack'){say('Сейчас нужно защищаться.');return}
-if(table.length&& !table.some(p=>p.attack.rank===c.rank||p.defense?.rank===c.rank)){
-say('Можно подкидывать только карты того же достоинства.');return;
+function dragMove(e){
+if(!drag)return;
+let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+if(Math.abs(dx)+Math.abs(dy)>12)drag.moved=true;
+if(drag.moved){
+drag.el.style.transform='translate('+dx+'px,'+(dy-25)+'px) scale(1.08)';
+drag.el.style.zIndex=100;
 }
-hands[0].splice(selected,1);table.push({attack:c,defense:null});selected=-1;
-phase='defense';render();say('Бот защищается...');
-setTimeout(botDefend,600);
+}
+function dragEnd(e){
+if(!drag)return;
+let r=document.getElementById('table-area').getBoundingClientRect();
+let inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+let idx=drag.index,moved=drag.moved;
+drag.el.removeEventListener('pointermove',dragMove);
+drag.el.style.transform='';drag.el.style.zIndex='';
+drag=null;
+if(inside&&moved)play(idx);
+else if(!moved){say('Зажми карту и перетащи её на стол.');}
+}
+function play(i){
+if(ended||botTurn||phase!=='attack')return;
+let c=you[i];
+if(table.length&&!table.some(p=>p.attack.rank===c.rank||p.defense&&p.defense.rank===c.rank)){
+say('Подкидывать можно карты того же достоинства.');return;
+}
+you.splice(i,1);table.push({attack:c,defense:null});
+phase='defense';render();say('Бот пытается отбиться...');
+botTurn=true;
+setTimeout(botDefend,700);
 }
 function botDefend(){
-if(finished||!table.length)return;
-let attack=table[table.length-1].attack;
-let candidates=hands[1].map((c,i)=>({c,i})).filter(x=>beats(x.c,attack)).sort((a,b)=>strength(a.c)-strength(b.c));
-if(candidates.length){
-let x=candidates[0];hands[1].splice(x.i,1);table[table.length-1].defense=x.c;
-say('Бот отбился. Твой следующий ход.');
-phase='attack';
-}else{
-hands[1].push(...table.flatMap(p=>p.defense?[p.attack,p.defense]:[p.attack]));
-table=[];say('Бот взял карты. Твоя атака.');
-phase='attack';
-}
-drawCards();checkEnd();render();
-}
-function defend(){
-if(phase!=='defense'||selected<0)return;
+if(ended)return;
 let pair=table.find(p=>!p.defense);
-if(!pair){say('Нет карты для защиты.');return}
-let c=hands[0][selected];
-if(!beats(c,pair.attack)){say('Эта карта не может побить атакующую.');return}
-hands[0].splice(selected,1);pair.defense=c;selected=-1;
-phase='attack';say('Ты отбился. Можно подкинуть карту.');drawCards();checkEnd();render();
+if(!pair)return;
+let candidates=bot.map((c,i)=>({c,i})).filter(x=>beats(x.c,pair.attack)).sort((a,b)=>power(a.c)-power(b.c));
+if(candidates.length){
+let x=candidates[0];bot.splice(x.i,1);pair.defense=x.c;
+phase='attack';botTurn=false;drawCards();render();
+say('Бот отбился. Можешь подкинуть карту или нажать БИТО.');
+}else{
+bot.push(...table.flatMap(p=>p.defense?[p.attack,p.defense]:[p.attack]));
+table=[];phase='attack';botTurn=false;drawCards();render();
+say('Бот взял карты. Твой ход.');
+}
+checkEnd();
 }
 function takeCards(){
-if(!table.length)return;
+if(ended||botTurn)return;
 if(phase==='defense'){
-hands[0].push(...table.flatMap(p=>p.defense?[p.attack,p.defense]:[p.attack]));
-table=[];phase='attack';say('Ты взял карты. Ход бота.');
-drawCards();checkEnd();render();return;
+you.push(...table.flatMap(p=>p.defense?[p.attack,p.defense]:[p.attack]));
+table=[];phase='attack';drawCards();render();say('Ты взял карты.');checkEnd();
+}else say('Взять карты можно только во время защиты.');
 }
-say('Сейчас нельзя брать карты.');
-}
-function passTurn(){
-if(phase==='defense'&&table.every(p=>p.defense)){
-table=[];phase='attack';drawCards();say('Карты биты. Новый ход.');checkEnd();render();
-}else say('Сначала нужно закончить атаку или защиту.');
+function finishAttack(){
+if(ended||botTurn)return;
+if(phase==='attack'&&table.length&&table.every(p=>p.defense)){
+table=[];phase='attack';drawCards();render();say('Карты биты. Новый раунд.');
+checkEnd();
+}else say('Сначала нужно закончить атаку и отбиться.');
 }
 function drawCards(){
-for(let p=0;p<players;p++){
-while(hands[p].length<6&&deck.length)hands[p].push(deck.pop());
-}
+while(you.length<6&&deck.length)you.push(deck.pop());
+while(bot.length<6&&deck.length)bot.push(deck.pop());
 }
 function checkEnd(){
-if(deck.length===0&&hands.some(h=>h.length===0)){
-finished=true;
-let empty=hands.findIndex(h=>h.length===0);
-say(empty===0?'Ты вышел из игры без карт!':'Бот '+empty+' закончил карты. Игра завершена.');
+if(deck.length===0){
+if(you.length===0){ended=true;say('ПОБЕДА! Ты избавился от всех карт.');}
+else if(bot.length===0){ended=true;say('БОТ закончил карты. Ты проиграл раунд.');}
 }
 }
 </script>
