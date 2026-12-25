@@ -965,6 +965,49 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
 @media(prefers-reduced-motion:reduce){
   .handcount.last{animation:none}
 }
+
+/* ============================================================
+   СДАЧА И МЕСТА: тихая кнопка в шапке партии (вне зоны карт и
+   действий), подтверждение модалкой в стиле QVZR, места
+   участников на экране результата.
+   ============================================================ */
+.surrenderbtn{color:#ffb3c0;border-color:#ff547055;background:#ff547014}
+.surrenderbtn:disabled{opacity:.35;cursor:not-allowed}
+.surrenderbtn:focus-visible,.cancelbtn:focus-visible,.confirmSurrender:focus-visible{
+  outline:2.5px solid var(--cyan);outline-offset:2px}
+#surrenderOverlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;
+  justify-content:center;padding:20px;background:#05070bd9;backdrop-filter:blur(3px)}
+.surrender-dialog{width:min(100%,360px)}
+.surrender-dialog .flag{font-size:38px;line-height:1}
+.surrender-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.cancelbtn,.confirmSurrender{height:50px;border-radius:15px;font-size:16px;font-weight:950}
+.cancelbtn{background:#ffffff12;border:1px solid #ffffff2b;color:#efeaff}
+.cancelbtn:active{transform:scale(.97)}
+.confirmSurrender{color:#fff;background:linear-gradient(180deg,#ff7d92,var(--red) 60%,#d92c4b);
+  box-shadow:0 5px 0 #8f1730,0 12px 24px #ff547033}
+.confirmSurrender:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #8f1730}
+.confirmSurrender:disabled{opacity:.45;cursor:not-allowed}
+.dialog{max-height:calc(100dvh - 36px);overflow-y:auto;scrollbar-width:none}
+.dialog::-webkit-scrollbar{display:none}
+.resultplaces{margin-top:16px;text-align:left}
+.resultplaces h3{margin:0 2px 8px;font-size:11.5px;letter-spacing:1.8px;
+  color:var(--muted);font-weight:900;text-transform:uppercase}
+.placerow{display:flex;align-items:center;gap:10px;min-height:34px;padding:5px 10px;
+  border-radius:11px;background:#ffffff08}
+.placerow+.placerow{margin-top:5px}
+.placerow.me{background:#995cff2b;border:1px solid #995cff66}
+.placenum{flex:none;width:36px;font-size:15px;font-weight:950;color:var(--gold);
+  font-variant-numeric:tabular-nums}
+.placename{flex:1;min-width:0;font-weight:900;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.placestatus{flex:none;color:var(--muted);font-size:12px;font-weight:750;text-align:right}
+.resultnote{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.45;text-align:center}
+@media(max-width:430px){
+  body.in-game .brand{font-size:12.5px;letter-spacing:1.4px;gap:6px}
+  body.in-game .brand .logosym{width:27px;height:26px}
+  .headright{gap:6px}
+  .topbtn{padding:6px 9px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -974,6 +1017,7 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
   <div class="headright">
     <button class="balancepill hubonly" id="balanceBtn" title="Баланс QVC — открыть магазин">🪙 <b data-balance>100</b> QVC</button>
     <button class="headavatar hubonly" id="profileAvatar" aria-label="Профиль">😎</button>
+    <button class="topbtn surrenderbtn" id="surrenderTop" title="Сдаться и завершить партию поражением">🏳 Сдаться</button>
     <button class="topbtn" id="restartTop">⌂ В лобби</button>
   </div>
 </header>
@@ -1220,10 +1264,23 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
   <div class="trophy" id="resultIcon">🏆</div>
   <h2 id="resultTitle">Игра окончена</h2>
   <p id="resultText"></p>
+  <div class="resultplaces" id="resultPlaces" aria-label="Места участников"></div>
   <div><span class="rewardline" id="rewardLine" style="display:none">🪙 +15 QVC <small>баланс: 100 QVC</small></span></div>
   <button class="playbtn" id="newGame">СЫГРАТЬ ЕЩЁ</button>
   <button class="tolobby" id="toLobby">Вернуться в лобби</button>
 </div></div>
+<div id="surrenderOverlay" aria-hidden="true">
+  <div class="dialog surrender-dialog" role="dialog" aria-modal="true"
+       aria-labelledby="surrenderTitle" aria-describedby="surrenderText">
+    <div class="flag" aria-hidden="true">🏳</div>
+    <h2 id="surrenderTitle">Сдаться?</h2>
+    <p id="surrenderText">Партия будет засчитана как поражение. Отменить сдачу нельзя.</p>
+    <div class="surrender-actions">
+      <button class="cancelbtn" id="surrenderCancel">Отмена</button>
+      <button class="confirmSurrender" id="surrenderConfirm">Сдаться</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -1263,6 +1320,7 @@ const SPEEDS={
   fast:{think:[900,1200],afterCard:550,roundEnd:1100,flash:1600,cardAnim:420,bannerAnim:400}
 };
 let state=null,selected=null,botTimer=null,paceTimer=null,flashTimer=null,inputLocked=false;
+let surrenderConfirmOpen=false,surrenderActionSeq=0;
 let chosenMode='throw',chosenCount=3,chosenSpeed='calm',chosenThrowMode='all',chosenDeckSize=36,lastBanner='',freshCardId=null,gameSeq=0;
 const TURN_SECONDS=30,HINT_AFTER_SECONDS=10,TIMER_CIRC=2*Math.PI*29;
 let turnInterval=null,turnDeadline=0,hintShown=false,hintCardId=null,hintText='',hintAction=null;
@@ -1837,6 +1895,8 @@ function showSection(name,anchorId){
   document.body.classList.remove('in-game');
   $('game').style.display='none';
   $('restartTop').style.display='none';
+  $('surrenderTop').style.display='none';
+  closeSurrenderConfirm(false);
   HUB_SECTIONS.forEach(id=>$(id).classList.toggle('active',id===name));
   document.querySelectorAll('[data-nav]').forEach(b=>{
     const on=b.dataset.nav===name;
@@ -1985,6 +2045,7 @@ function startTurnTimer(delayMs){
   turnInterval=setInterval(()=>tickTurnTimer(seq),200);
 }
 function tickTurnTimer(seq){
+  if(surrenderConfirmOpen){turnDeadline+=200;return}
   if(seq!==gameSeq||!state||state.finished||state.resolving){stopTurnTimer();updateTimerUI();updateHintUI();return}
   const rem=remainingSeconds();
   updateTimerUI();
@@ -2046,6 +2107,7 @@ function handleTurnTimeout(){
   if(card&&dispatchAction({type:'attack',player,cardId:card.id})){
     flash('Время вышло! ⏱');render();return;
   }
+  if(checkAndPresentGameEnd())return;
   state.attacker=next(player);state.defender=next(state.attacker);
   state.taking=false;state.defenseStarted=false;state.throwTurn=null;state.throwPasses=0;
   refreshRoundLimit();
@@ -2060,7 +2122,13 @@ function makeDeck(deckSize){
   for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
   return deck;
 }
-function next(i){let n=(i+1)%state.players.length,attempts=0;while(state.players[n].hand.length===0&&state.deck.length===0&&attempts<state.players.length){n=(n+1)%state.players.length;attempts++}return n}
+function next(i){
+  const len=state.players.length;let n=(i+1)%len,attempts=0;
+  while(attempts<len&&(hasFinishedParticipation(n)||isPlayerOut(n))){
+    n=(n+1)%len;attempts++;
+  }
+  return n;
+}
 function isTrump(c){return c.suit===state.trump}
 function value(c){return values[c.rank]}
 function sortHand(hand,trumpSuit){
@@ -2087,7 +2155,7 @@ function eligibleThrowers(){
   const order=[],n=state.players.length;
   for(let k=0;k<n;k++){
     const i=(state.attacker+k)%n;
-    if(i===state.defender||state.players[i].hand.length===0)continue;
+    if(i===state.defender||state.players[i].hand.length===0||hasFinishedParticipation(i))continue;
     if(state.throwMode==='neighbors'&&
        i!==(state.defender-1+n)%n&&i!==(state.defender+1)%n)continue;
     order.push(i);
@@ -2130,7 +2198,8 @@ function createInitialState(options){
   for(let attempt=1;attempt<=MAX_DEAL_ATTEMPTS;attempt++){
     deck=makeDeck(deckSize);
     players=Array.from({length:count},(_,i)=>({
-      id:i,name:i===0?'Вы':BOT_NAMES[i-1],hand:[],human:i===0
+      id:i,name:i===0?'Вы':BOT_NAMES[i-1],hand:[],human:i===0,
+      place:null,finishStatus:null,surrendered:false,emptySeq:null
     }));
     for(let n=0;n<6;n++)for(let i=0;i<count;i++)players[i].hand.push(deck.pop());
     /* Когда колода раздаётся полностью (24/4, 36/6), козырь определяет последняя розданная карта. */
@@ -2165,7 +2234,9 @@ function createInitialState(options){
     message:fallback?'Козырей на руках не было. Первый ход — у игрока с младшей картой.'
       :(redealt?'Козырей на руках не было — перераздали. Первый ход — младший козырь.'
                :'Первый ход — у игрока с младшим козырем.'),
-    resolving:false,pendingDefended:null,finished:false,result:null};
+    resolving:false,pendingDefended:null,finished:false,result:null,
+    finishOrder:[],surrenderedBy:null,surrenderActionId:null,
+    resultFixed:false,endStickerQueued:false,emptySeqCounter:0};
 }
 
 function startGame(){
@@ -2177,6 +2248,7 @@ function startGame(){
   document.body.classList.add('in-game');
   $('game').style.display='flex';
   $('overlay').style.display='none';$('restartTop').style.display='inline-flex';
+  closeSurrenderConfirm(false);
   render();startTurnTimer(0);updateTimerUI();
   if(state.attacker!==0)scheduleBot();
 }
@@ -2294,19 +2366,272 @@ function drawCards(attacker,defender){
   }
   if(defender!==attacker)order.push(defender);
   for(const player of order){
+    if(hasFinishedParticipation(player))continue;
     const hand=state.players[player].hand;
     while(hand.length<6&&state.deck.length)hand.push(state.deck.pop());
     sortHand(hand);
   }
 }
-function updateFinished(){
-  if(state.deck.length>0)return;
-  const remaining=state.players.filter(p=>p.hand.length>0);
-  if(remaining.length<=1){
-    const loser=remaining[0]||null;
-    state.finished=true;
-    state.result=loser?{draw:false,loserName:loser.name,loserHuman:loser.human}:{draw:true};
+/* ---------- места, выход, сдача и завершение партии ----------
+   Игрок реально вышел, только когда рука пуста И колода пуста.
+   Временный ноль при живой колоде — не выход: drawCards доберёт карты.
+   Защитник с пустой рукой при пустой колоде тоже ещё не вышел, пока
+   участвует в текущем раунде: он берёт карты (taking), на столе есть
+   неотбитые карты либо круг подкидывания ещё может добавить ему карту.
+   Атакующий/подкидывающий с пустой рукой при пустой колоде вышел сразу:
+   карты со стола к нему не вернутся.
+   Места: вышедшие получают лучшие свободные места в порядке выхода
+   (finishOrder), сдавшийся — худшее свободное место, последний
+   оставшийся участник — оставшееся место. Одновременный выход
+   нескольких в конце — ничья с общим местом, как раньше. */
+function hasFinishedParticipation(i){
+  const p=state.players[i];
+  return !!p&&(p.place!=null||p.surrendered);
+}
+function isDefenderStillInRound(i){
+  if(i!==state.defender||state.table.length===0)return false;
+  if(state.taking||state.table.some(pair=>!pair.defense))return true;
+  return state.phase==='throw'&&state.throwTurn!==null;
+}
+function isPlayerOut(i){
+  const p=state.players[i];
+  if(!p||p.surrendered)return false;
+  if(p.place!=null)return p.finishStatus==='out'||p.finishStatus==='draw';
+  return p.hand.length===0&&state.deck.length===0&&!isDefenderStillInRound(i);
+}
+function isActiveParticipant(i){
+  return !hasFinishedParticipation(i)&&!isPlayerOut(i);
+}
+function syncEmptyOrder(){
+  state.players.forEach(p=>{
+    if(p.hand.length===0){
+      if(p.emptySeq==null)p.emptySeq=++state.emptySeqCounter;
+    }else p.emptySeq=null;
+  });
+}
+function nextAvailablePlace(){
+  const taken=new Set(state.players.map(p=>p.place).filter(x=>x!=null));
+  for(let place=1;place<=state.players.length;place++)
+    if(!taken.has(place))return place;
+  return state.players.length;
+}
+function lastAvailablePlace(){
+  const taken=new Set(state.players.map(p=>p.place).filter(x=>x!=null));
+  for(let place=state.players.length;place>=1;place--)
+    if(!taken.has(place))return place;
+  return state.players.length;
+}
+function assignPlace(i,place,status){
+  const p=state.players[i];
+  if(p.place!=null)return p.place;
+  p.place=place;p.finishStatus=status;
+  if((status==='out'||status==='draw')&&!state.finishOrder.includes(i))
+    state.finishOrder.push(i);
+  return place;
+}
+function placementsSnapshot(){
+  const unresolvedKey=state.players.length-0.5;
+  return state.players.map((p,i)=>({
+    player:i,name:p.name,human:p.human,place:p.place,
+    status:p.finishStatus||(p.surrendered?'surrendered':'active'),
+    cards:p.hand.length,surrendered:p.surrendered
+  })).sort((a,b)=>{
+    const ka=a.place==null?unresolvedKey:a.place;
+    const kb=b.place==null?unresolvedKey:b.place;
+    return ka-kb||a.player-b.player;
+  });
+}
+/* Результат фиксируется ровно один раз: повторный вызов ничего не меняет,
+   а награда и статистика начисляются тем же gameId-механизмом в
+   grantGameReward. В онлайне сюда встанет серверное подтверждение
+   результата, и только после него — списание/начисление QVC по журналу;
+   ставок в текущей бесплатной игре нет, поэтому списаний здесь нет. */
+function finalizeGame(options){
+  if(!state||state.finished||state.result)return false;
+  const loserIndex=options.loserIndex==null?null:options.loserIndex;
+  state.finished=true;state.resultFixed=true;
+  state.resolving=false;state.pendingDefended=null;
+  state.result={
+    draw:!!options.draw,
+    reason:options.reason||(options.draw?'draw':'last'),
+    loserIndex,
+    loserName:loserIndex==null?null:state.players[loserIndex].name,
+    loserHuman:loserIndex===0,
+    surrenderedBy:state.surrenderedBy,
+    humanPlace:state.players[0].place,
+    placements:placementsSnapshot()
+  };
+  return true;
+}
+/* Единственное исключение из немедленного финала: защитник остался один,
+   но может отбиться всеми своими картами, а остальные уже без карт.
+   Тогда одновременный выход и ничья ещё возможны по существующим
+   правилам, поэтому даём ему защититься. Если отбиться всеми картами
+   нельзя или карт останется лишних — финал немедленный, без защиты. */
+function canDefenderShedAllCards(i){
+  if(i!==state.defender||state.taking||state.table.length===0)return false;
+  const open=state.table.filter(pair=>!pair.defense).map(pair=>pair.attack);
+  const hand=state.players[i].hand;
+  if(open.length===0||open.length!==hand.length)return false;
+  const used=new Array(hand.length).fill(false);
+  function match(k){
+    if(k>=open.length)return true;
+    for(let j=0;j<hand.length;j++){
+      if(!used[j]&&beats(open[k],hand[j])){
+        used[j]=true;
+        if(match(k+1))return true;
+        used[j]=false;
+      }
+    }
+    return false;
   }
+  return match(0);
+}
+/* Единая точка проверки конца партии: вызывается после каждого действия,
+   завершения круга подкидывания, запроса конца раунда и добора карт.
+   Как только остался один активный участник, партия завершается сразу,
+   даже посреди раунда с неотбитыми картами на столе. */
+function checkGameEnd(options){
+  if(!state)return false;
+  if(state.finished)return true;
+  syncEmptyOrder();
+  const byExitOrder=(a,b)=>
+    (state.players[a].emptySeq||0)-(state.players[b].emptySeq||0)||a-b;
+  const candidates=state.players.map((p,i)=>i)
+    .filter(i=>state.players[i].place==null&&!state.players[i].surrendered&&isPlayerOut(i))
+    .sort(byExitOrder);
+  const active=state.players.map((p,i)=>i).filter(isActiveParticipant);
+  if(active.length>=2){
+    candidates.forEach(i=>assignPlace(i,nextAvailablePlace(),'out'));
+    return false;
+  }
+  if(active.length===1){
+    if(!(options&&options.force)&&candidates.length&&
+       canDefenderShedAllCards(active[0]))return false;
+    candidates.forEach(i=>assignPlace(i,nextAvailablePlace(),'out'));
+    const last=active[0];
+    assignPlace(last,nextAvailablePlace(),'last');
+    return finalizeGame({draw:false,
+      reason:state.surrenderedBy!=null?'surrender':'last',loserIndex:last});
+  }
+  const surrenderedIndex=state.players.findIndex(p=>p.surrendered);
+  if(candidates.length===1){
+    const only=candidates[0];
+    assignPlace(only,nextAvailablePlace(),'out');
+    return finalizeGame({draw:false,
+      reason:surrenderedIndex>=0?'surrender':'last',
+      loserIndex:surrenderedIndex>=0?surrenderedIndex:only});
+  }
+  if(candidates.length>=2){
+    const tiePlace=nextAvailablePlace();
+    candidates.forEach(i=>assignPlace(i,tiePlace,'draw'));
+    if(surrenderedIndex>=0)
+      return finalizeGame({draw:false,reason:'surrender',loserIndex:surrenderedIndex});
+    return finalizeGame({draw:true,reason:'draw',loserIndex:null});
+  }
+  if(surrenderedIndex>=0)
+    return finalizeGame({draw:false,reason:'surrender',loserIndex:surrenderedIndex});
+  const maxPlace=Math.max(...state.players.map(p=>p.place||0));
+  const lastPlayers=state.players.map((p,i)=>i)
+    .filter(i=>state.players[i].place===maxPlace);
+  if(lastPlayers.length===1&&state.players[lastPlayers[0]].finishStatus==='last')
+    return finalizeGame({draw:false,reason:'last',loserIndex:lastPlayers[0]});
+  return finalizeGame({draw:true,reason:'draw',loserIndex:null});
+}
+function updateFinished(){return checkGameEnd()}
+function stopTimersForFinish(){
+  clearTimeout(botTimer);clearTimeout(paceTimer);clearTimeout(flashTimer);
+  botTimer=null;paceTimer=null;flashTimer=null;
+  stopTurnTimer();inputLocked=false;selected=null;freshCardId=null;
+  closeStickerPanel();closeSurrenderConfirm(false);
+  if(state){state.flash='';state.resolving=false;state.pendingDefended=null}
+}
+function presentFinishedGame(){
+  if(!state||!state.finished)return false;
+  stopTimersForFinish();
+  render();updateTimerUI();updateHintUI();
+  if(!state.endStickerQueued){
+    state.endStickerQueued=true;
+    maybeBotSticker('end',{loser:state.result?state.result.loserIndex:null});
+  }
+  return true;
+}
+function checkAndPresentGameEnd(options){
+  return checkGameEnd(options)?presentFinishedGame():false;
+}
+function canSurrender(){
+  return !!state&&!state.finished&&state.surrenderedBy==null&&
+    state.players[0].place==null&&!state.players[0].surrendered&&!isPlayerOut(0);
+}
+/* Сдача — отдельное действие единого контроллера dispatchAction.
+   Сейчас авторитет — локальная партия против ботов: сдаётся только
+   человек, боты не сдаются, партия для человека завершается сразу
+   экраном результата, ботов не доигрываем и их оставшиеся места не
+   выдумываем. В онлайне то же действие уйдёт на сервер: сервер проверит
+   принадлежность к комнате, зафиксирует место и результат и подтвердит
+   списание полной ставки QVC; повторная отправка отсекается здесь
+   состоянием finished/surrenderedBy, а на сервере — идемпотентным
+   actionId и зафиксированным результатом. */
+function applySurrender(action){
+  if(!state||state.finished||state.result||state.surrenderedBy!=null)return false;
+  if(!action||action.player!==0)return false;
+  const human=state.players[0];
+  if(human.surrendered||human.place!=null)return false;
+  syncEmptyOrder();
+  if(isPlayerOut(0)){
+    /* Человек уже реально вышел: сдача не превращает выход в поражение. */
+    if(checkGameEnd())presentFinishedGame();else render();
+    return false;
+  }
+  /* Уже вышедшие соперники получают свои места до сдачи человека. */
+  state.players.map((p,i)=>i)
+    .filter(i=>i!==0&&state.players[i].place==null&&
+      !state.players[i].surrendered&&isPlayerOut(i))
+    .sort((a,b)=>(state.players[a].emptySeq||0)-(state.players[b].emptySeq||0)||a-b)
+    .forEach(i=>assignPlace(i,nextAvailablePlace(),'out'));
+  human.surrendered=true;
+  human.place=lastAvailablePlace();
+  human.finishStatus='surrendered';
+  state.surrenderedBy=0;
+  state.surrenderActionId=action.actionId||('surrender-'+state.gameId);
+  state.message='Вы сдались. Партия завершена поражением.';
+  finalizeGame({draw:false,reason:'surrender',loserIndex:0});
+  presentFinishedGame();
+  return true;
+}
+function openSurrenderConfirm(){
+  if(!canSurrender())return false;
+  closeStickerPanel();
+  surrenderConfirmOpen=true;
+  $('surrenderText').textContent=
+    'Партия будет засчитана как поражение, вы займёте '+
+    lastAvailablePlace()+'-е место из '+state.players.length+
+    '. Отменить сдачу нельзя.';
+  const overlay=$('surrenderOverlay');
+  overlay.style.display='flex';
+  overlay.setAttribute('aria-hidden','false');
+  $('surrenderConfirm').disabled=false;
+  $('surrenderCancel').focus();
+  return true;
+}
+function closeSurrenderConfirm(restoreFocus){
+  if(!surrenderConfirmOpen)return;
+  surrenderConfirmOpen=false;
+  const overlay=$('surrenderOverlay');
+  if(overlay){
+    overlay.style.display='none';
+    overlay.setAttribute('aria-hidden','true');
+  }
+  if(restoreFocus!==false&&canSurrender())$('surrenderTop').focus();
+}
+function confirmSurrender(){
+  if(!state)return false;
+  const btn=$('surrenderConfirm');
+  if(btn.disabled)return false;
+  btn.disabled=true;
+  const actionId='surrender-'+state.gameId+'-'+(++surrenderActionSeq);
+  closeSurrenderConfirm(false);
+  return dispatchAction({type:'surrender',player:0,actionId});
 }
 function resolveRound(defended){
   const oldAttacker=state.attacker,oldDefender=state.defender;
@@ -2324,7 +2649,8 @@ function resolveRound(defended){
   drawCards(oldAttacker,oldDefender);updateFinished();
   if(state.finished)return;
   state.attacker=defended?oldDefender:next(oldDefender);
-  if(state.players[state.attacker].hand.length===0)state.attacker=next(state.attacker);
+  if(hasFinishedParticipation(state.attacker)||isPlayerOut(state.attacker))
+    state.attacker=next(state.attacker);
   state.defender=next(state.attacker);
   /* Новый раунд: лимит — по руке нового защитника после добора. */
   refreshRoundLimit();
@@ -2336,7 +2662,8 @@ function queueNextTurn(){
   inputLocked=true;render();
   const needsBot=!state.finished&&activeIndex()!==0,seq=gameSeq;
   clearTimeout(paceTimer);
-  paceTimer=setTimeout(()=>{
+  const run=()=>{
+    if(surrenderConfirmOpen){paceTimer=setTimeout(run,250);return}
     paceTimer=null;
     if(seq!==gameSeq||!state)return;
     inputLocked=false;
@@ -2346,22 +2673,20 @@ function queueNextTurn(){
     }
     if(needsBot)scheduleBot();
     else{state.flash='';render()}
-  },pace().afterCard);
+  };
+  paceTimer=setTimeout(run,pace().afterCard);
 }
 function finishRound(defended){
   resolveRound(defended);
   inputLocked=false;selected=null;freshCardId=null;
-  if(state.finished)stopTurnTimer();else startTurnTimer(0);
+  if(state.finished){presentFinishedGame();return}
+  startTurnTimer(0);
   render();updateTimerUI();updateHintUI();
-  if(state.finished){
-    const loserIndex=state.result&&!state.result.draw
-      ?state.players.findIndex(p=>p.hand.length>0):null;
-    maybeBotSticker('end',{loser:loserIndex});
-  }
-  if(!state.finished&&state.attacker!==0)scheduleBot();
+  if(state.attacker!==0)scheduleBot();
 }
 function requestRoundEnd(defended,player,timedOut){
   if(state.finished||state.resolving)return false;
+  if(checkAndPresentGameEnd())return true;
   if(defended){
     if(state.phase!=='throw'||state.taking||state.throwTurn!==null||state.table.length===0||
        state.table.some(pair=>!pair.defense))return false;
@@ -2377,11 +2702,13 @@ function requestRoundEnd(defended,player,timedOut){
   render();updateTimerUI();updateHintUI();
   const seq=gameSeq;
   clearTimeout(paceTimer);
-  paceTimer=setTimeout(()=>{
+  const run=()=>{
+    if(surrenderConfirmOpen){paceTimer=setTimeout(run,250);return}
     paceTimer=null;
     if(seq!==gameSeq||!state||!state.resolving)return;
     finishRound(defended);
-  },pace().roundEnd);
+  };
+  paceTimer=setTimeout(run,pace().roundEnd);
   return true;
 }
 /* Единая точка входа для действий человека и ботов. Позже сюда же можно
@@ -2392,6 +2719,7 @@ function requestRoundEnd(defended,player,timedOut){
 function completeThrowCircle(timedOut){
   if(!state||state.finished||state.resolving||state.phase!=='throw'||state.throwTurn!==null)return false;
   selected=null;
+  if(checkAndPresentGameEnd())return true;
   if(state.taking)return requestRoundEnd(false,state.defender,timedOut);
   if(state.table.length&&state.table.every(pair=>pair.defense))
     return requestRoundEnd(true,state.attacker,timedOut);
@@ -2428,6 +2756,7 @@ function doPassThrow(player,timedOut){
 function beginTake(player,timedOut){
   if(!state||state.finished||state.resolving||state.phase!=='defend'||
      state.defender!==player||state.table.length===0)return false;
+  if(checkAndPresentGameEnd({force:true}))return true;
   state.taking=true;state.phase='throw';selected=null;
   beginThrowCircle();
   const who=player===0?'Вы берёте карты':state.players[player].name+' берёт карты';
@@ -2443,10 +2772,15 @@ function beginTake(player,timedOut){
   return true;
 }
 function dispatchAction(action){
-  if(!state||state.finished||state.resolving||inputLocked)return false;
+  if(!state||!action)return false;
+  /* Сдача доступна в любой фазе и не ждёт очередь/анимацию, но повторная
+     сдача после зафиксированного результата всегда отклоняется. */
+  if(action.type==='surrender')return applySurrender(action);
+  if(state.finished||state.resolving||inputLocked)return false;
   if(action.type==='take')return beginTake(action.player,false);
   if(action.type==='beat')return requestRoundEnd(true,action.player);
   if(action.type==='passThrow')return doPassThrow(action.player,false);
+  if(!state.players[action.player])return false;
   const card=state.players[action.player].hand.find(c=>c.id===action.cardId);
   if(!card)return false;
   const beforeTaking=state.taking,beforeAttacker=state.attacker;
@@ -2457,6 +2791,9 @@ function dispatchAction(action){
   else if(action.type==='transfer')ok=applyTransfer(card,action.player);
   if(!ok)return false;
   selected=null;freshCardId=card.id;
+  /* Немедленное завершение: остался один активный участник — партия
+     окончена сейчас, без защиты, взятия и ожидания конца раунда. */
+  if(checkAndPresentGameEnd())return true;
   /* Каждое новое решение — новые 30 секунд и новый отсчёт до подсказки.
      В том числе после каждого подкидывания таймер возвращается к 30. */
   startTurnTimer(pace().afterCard);
@@ -2523,14 +2860,62 @@ function render(){
   $('trumpPill').classList.toggle('red','♥♦'.includes(state.trump));
   if(state.finished&&state.result){
     const result=state.result;
+    closeSurrenderConfirm(false);
     /* Награда начисляется один раз на gameId; повторная отрисовка
-       экрана результата баланс не меняет. */
+       экрана результата баланс не меняет. Сдача и последнее место —
+       поражение (+5), выход не последним — победа (+15), ничья — +15,
+       как и раньше. */
     const reward=grantGameReward();
-    $('resultIcon').textContent=result.draw?'🤝':(result.loserHuman?'🃏':'🏆');
-    $('resultTitle').textContent=result.draw?'Ничья!':(result.loserHuman?'Вы — дурак!':result.loserName+' — дурак!');
-    $('resultText').textContent=result.draw?'Все игроки избавились от карт одновременно.':
-      (result.loserHuman?'У вас остались карты, остальные вышли из игры. Поздравляем победителей!':
-       'У игрока '+result.loserName+' остались карты. Вы вышли из игры — победа!');
+    const humanPlace=result.humanPlace;
+    const placeText=humanPlace?humanPlace+'-е место из '+state.players.length:null;
+    $('resultIcon').textContent=result.draw?'🤝':
+      (result.reason==='surrender'?'🏳':(result.loserHuman?'🃏':'🏆'));
+    $('resultTitle').textContent=result.draw?'Ничья!':
+      (result.reason==='surrender'?'Вы сдались':
+       (result.loserHuman?'Вы — дурак!':result.loserName+' — дурак!'));
+    $('resultText').textContent=result.draw
+      ?(placeText?'Вы заняли '+placeText+'. Участники, оставшиеся в конце, вышли одновременно.'
+                  :'Все игроки избавились от карт одновременно.')
+      :(result.reason==='surrender'
+        ?'Вы сдались и заняли '+placeText+'. Партия засчитана как поражение.'
+        :(result.loserHuman
+          ?'Вы остались последним участником и заняли '+placeText+'.'
+          :'Вы заняли '+placeText+'. '+result.loserName+' остался последним участником.'));
+    const placesEl=$('resultPlaces');
+    if(placesEl){
+      placesEl.innerHTML='';
+      const heading=document.createElement('h3');
+      heading.textContent='Места за столом';
+      placesEl.appendChild(heading);
+      const rows=result.placements||placementsSnapshot();
+      rows.forEach(row=>{
+        const el=document.createElement('div');
+        el.className='placerow'+(row.human?' me':'');
+        const num=document.createElement('span');
+        num.className='placenum';
+        num.textContent=row.place?row.place+'-е':'—';
+        const name=document.createElement('span');
+        name.className='placename';
+        name.textContent=row.name;
+        const status=document.createElement('span');
+        status.className='placestatus';
+        status.textContent=row.status==='surrendered'
+          ?(row.human?'сдались':'сдался')
+          :(row.status==='draw'?'ничья'
+            :(row.status==='out'?'без карт'
+              :(row.status==='last'
+                ?'последний участник · карт: '+row.cards
+                :'карт: '+row.cards+' · не доиграно')));
+        el.appendChild(num);el.appendChild(name);el.appendChild(status);
+        placesEl.appendChild(el);
+      });
+      if(rows.some(row=>row.place==null)){
+        const note=document.createElement('div');
+        note.className='resultnote';
+        note.textContent='Оставшиеся места не определены: партия завершена вашей сдачей, боты не доигрывали.';
+        placesEl.appendChild(note);
+      }
+    }
     const rewardLine=$('rewardLine');
     if(reward>0){
       rewardLine.style.display='inline-flex';
@@ -2577,8 +2962,9 @@ function render(){
        и добрать уже нельзя (колода пуста): временный ноль в середине
        раунда при живой колоде не выход, drawCards доберёт ему карты. */
     const count=p.hand.length;
-    const isOut=count===0&&state.deck.length===0&&
-      !(state.taking&&i===state.defender);
+    /* Тот же критерий выхода, что и у мест: пустая рука при пустой
+       колоде, но защитник, ещё участвующий в текущем раунде, не вышел. */
+    const isOut=isPlayerOut(i);
     el.className='seat'+(act===i&&!state.finished&&!isOut?' active':'')+(isOut?' out':'');
     el.style.left=pos[0]+'%';el.style.top=pos[1]+'%';
     const backs=Math.min(count,6);let fan='';
@@ -2586,13 +2972,14 @@ function render(){
       const rot=(k-(backs-1)/2)*7;
       fan+='<i style="transform:rotate('+rot+'deg)"></i>';
     }
-    const role=isOut?'':
+    const role=isOut?(p.place?p.place+' МЕСТО':'ВЫШЕЛ'):
       (state.taking&&i===state.defender?'БЕРЁТ':
       (state.phase==='throw'&&i===state.throwTurn?'ПОДКИДЫВАЕТ':
       (i===state.attacker?'ХОДИТ':(i===state.defender?'ОТБИВАЕТСЯ':''))));
     const indicator=isOut
       ?'<span class="handcount outstatus" role="img" aria-label="'+
-        p.name+': вышел из партии">Вышел</span>'
+        p.name+': '+(p.place?p.place+'-е место':'вышел из партии')+'">'+
+        (p.place?p.place+' место':'Вышел')+'</span>'
       :'<span class="handcount'+(count===1?' last':'')+(count===0?' zero':'')+
         '" role="img" aria-label="'+p.name+': карт — '+count+'">'+
         '<span class="fanbacks" aria-hidden="true">'+fan+'</span>'+
@@ -2636,7 +3023,8 @@ function render(){
   const myAvatar=equippedItem('avatar');
   me.innerHTML='<div class="avatarwrap">'+(isHumanTurn()&&!state.resolving?timerHTML():'')+
     '<div class="avatar" style="'+myAvatar.art+'">'+(myAvatar.face||'😎')+'</div>'+
-    '<div class="badge">'+human.hand.length+'</div></div><span class="name">Вы</span>';
+    '<div class="badge">'+human.hand.length+'</div></div><span class="name">'+
+    (human.place?'Вы · '+human.place+' место':'Вы')+'</span>';
 
   /* рука веером */
   const handEl=$('hand');handEl.innerHTML='';
@@ -2664,6 +3052,13 @@ function render(){
     },{passive:true});
     handEl.appendChild(el);
   });
+
+  const surrenderBtn=$('surrenderTop');
+  if(surrenderBtn){
+    const showSurrender=canSurrender();
+    surrenderBtn.style.display=showSurrender?'inline-flex':'none';
+    surrenderBtn.disabled=!showSurrender;
+  }
 
   /* кнопки действий: видны только когда действие доступно сейчас */
   const interact=canInteract();
@@ -2740,6 +3135,7 @@ function chooseBotAction(){
   return null;
 }
 function performBotAction(){
+  if(checkAndPresentGameEnd())return;
   const action=chooseBotAction();
   if(!action)return;
   if(action.type==='pass'){
@@ -2747,6 +3143,7 @@ function performBotAction(){
     state.taking=false;state.defenseStarted=false;state.throwTurn=null;state.throwPasses=0;
     refreshRoundLimit();
     state.message='Ход переходит к игроку '+state.players[state.attacker].name;
+    if(checkAndPresentGameEnd())return;
     startTurnTimer(pace().afterCard);
     queueNextTurn();return;
   }
@@ -2757,12 +3154,14 @@ function scheduleBot(){
   clearTimeout(botTimer);
   inputLocked=true;render();
   const seq=gameSeq;
-  botTimer=setTimeout(()=>{
+  const run=()=>{
+    if(surrenderConfirmOpen){botTimer=setTimeout(run,250);return}
     botTimer=null;
     if(seq!==gameSeq||!state||state.finished||state.resolving)return;
     inputLocked=false;
     performBotAction();
-  },thinkDelay());
+  };
+  botTimer=setTimeout(run,thinkDelay());
 }
 
 /* ---------- лобби и кнопки ---------- */
@@ -2821,7 +3220,8 @@ document.querySelectorAll('.speedbtn').forEach(btn=>{
 $('openStore').addEventListener('click',openStore);
 $('closeStore').addEventListener('click',closeStore);
 function toLobby(){
-  gameSeq++;clearTimers();state=null;inputLocked=false;selected=null;freshCardId=null;
+  gameSeq++;clearTimers();closeSurrenderConfirm(false);
+  state=null;inputLocked=false;selected=null;freshCardId=null;
   setSpeedVisual(chosenSpeed);
   $('overlay').style.display='none';
   showSection('home');
@@ -2855,6 +3255,12 @@ $('openStats').addEventListener('click',()=>showSection('profile','statsAnchor')
 $('startHome').addEventListener('click',startGame);
 $('start').addEventListener('click',startGame);
 $('restartTop').addEventListener('click',toLobby);
+$('surrenderTop').addEventListener('click',openSurrenderConfirm);
+$('surrenderCancel').addEventListener('click',()=>closeSurrenderConfirm(true));
+$('surrenderConfirm').addEventListener('click',confirmSurrender);
+$('surrenderOverlay').addEventListener('click',e=>{
+  if(e.target===$('surrenderOverlay'))closeSurrenderConfirm(true);
+});
 $('toLobby').addEventListener('click',toLobby);
 $('newGame').addEventListener('click',startGame);
 $('take').addEventListener('click',()=>dispatchAction({type:'take',player:0}));
@@ -2874,7 +3280,10 @@ document.addEventListener('click',e=>{
     closeStickerPanel();
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')closeStickerPanel();
+  if(e.key==='Escape'){
+    if(surrenderConfirmOpen)closeSurrenderConfirm(true);
+    else closeStickerPanel();
+  }
 });
 })();
 </script>
