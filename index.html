@@ -331,12 +331,149 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------- QVC: баланс, магазин, косметика ---------- */
+.balancepill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#4a3a12,#2e2408);
+  border:1.5px solid var(--gold);color:#ffe9b0;border-radius:999px;padding:7px 13px;
+  font-weight:950;font-size:14px;white-space:nowrap;box-shadow:0 0 14px #ffc94d33}
+.balancepill b{color:#fff;font-variant-numeric:tabular-nums}
+.walletrow{display:flex;align-items:center;gap:10px;width:min(100%,520px);margin:10px 0 2px}
+.profilechip{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:9px 12px;border-radius:16px;
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:1.5px solid #333f5c;text-align:left}
+.profile-avatar{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:24px;border:3px solid #46536f;background:linear-gradient(160deg,#b07dff,#6d3bd1)}
+.profilechip .pname{font-weight:900;font-size:15px;line-height:1.2}
+.profilechip .pbal{color:var(--gold);font-weight:900;font-size:13.5px}
+.storebtn{flex:none;padding:15px 16px;border-radius:16px;font-size:15px;font-weight:950;letter-spacing:.6px;color:#fff;
+  background:linear-gradient(180deg,#b07dff,var(--purple) 55%,var(--purple2));
+  box-shadow:0 5px 0 #45218a,0 14px 28px #995cff44;transition:transform .12s,box-shadow .12s}
+.storebtn:active{transform:translateY(3px);box-shadow:0 2px 0 #45218a,0 8px 16px #995cff44}
+.decks{display:flex;gap:9px}
+.deckbtn{flex:1;height:52px;border-radius:16px;font-size:19px;font-weight:900;line-height:1.1;
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;transition:all .2s}
+.deckbtn small{display:block;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.6px}
+.deckbtn:active{transform:scale(.96)}
+.deckbtn.sel{border-color:var(--purple);color:#d9c6ff;box-shadow:0 0 0 1px var(--purple),0 8px 22px #995cff33;
+  background:linear-gradient(165deg,#2c2350,#181d33)}
+.deckbtn.sel small{color:#b79aff}
+.countbtn:disabled{opacity:.28;filter:grayscale(.7);cursor:not-allowed}
+#toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);z-index:40;max-width:92vw;padding:13px 20px;border-radius:999px;text-align:center;
+  font-size:15px;font-weight:950;color:#2a1d00;background:linear-gradient(180deg,#ffe29a,var(--gold));
+  border:1.5px solid #fff0c2;box-shadow:0 12px 30px #000c,0 0 24px #ffc94d66;opacity:0;pointer-events:none;
+  transition:transform .35s cubic-bezier(.22,.8,.32,1),opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+/* экран магазина */
+#store{display:none;flex:1;min-height:0;flex-direction:column}
+.storehead{display:flex;align-items:center;gap:10px;flex:none;padding:4px 2px 10px}
+.backbtn{flex:none;width:44px;height:44px;border-radius:14px;font-size:20px;font-weight:950;
+  background:#202839;border:1.5px solid #3c4960}
+.backbtn:active{transform:scale(.94)}
+.storehead h2{margin:0;font-size:21px;font-weight:950;letter-spacing:1.6px;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.storehead h2 span{color:var(--purple)}
+.storecats{display:flex;flex-wrap:wrap;gap:8px;flex:none;padding:2px 2px 10px}
+.catbtn{flex:none;padding:10px 15px;border-radius:999px;font-size:14px;font-weight:900;color:var(--muted);
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c}
+.catbtn.sel{border-color:var(--purple);color:#fff;box-shadow:0 0 0 1px var(--purple),0 6px 18px #995cff33;
+  background:linear-gradient(165deg,#2c2350,#181d33)}
+#storegrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:11px;
+  padding:2px 2px 16px;align-content:start;scrollbar-width:none}
+#storegrid::-webkit-scrollbar{display:none}
+.shopitem{border-radius:18px;padding:13px 12px 12px;text-align:center;position:relative;
+  background:linear-gradient(165deg,var(--panel2),#141a2a);border:1.5px solid #333f5c}
+.shopitem.equipped{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 10px 24px #4ce3c12e}
+.shopitem .preview{height:84px;display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.pv-cardback{width:52px;height:74px;border-radius:7px;border:2px solid #d5c9ff;
+  box-shadow:inset 0 0 0 3px #1b1438,2px 5px 12px #000a;display:flex;align-items:center;justify-content:center;
+  font-weight:950;font-size:17px;color:#fff;text-shadow:0 2px 6px #000;transform:rotate(-5deg)}
+.pv-table{width:118px;height:72px;border-radius:50%;border:6px solid #241b45;
+  box-shadow:inset 0 0 0 2px #995cff66,inset 0 0 26px #090b12cc,0 10px 20px #000a;
+  display:flex;align-items:center;justify-content:center;font-weight:950;letter-spacing:3px;
+  color:#ffffff2e;font-size:15px}
+.pv-avatar{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:36px;border:3px solid #46536f;box-shadow:0 8px 18px #000a}
+.pv-frame{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:34px;background:linear-gradient(160deg,#b07dff,#6d3bd1);border:3px solid #46536f}
+.pv-effect{font-size:40px;letter-spacing:6px;text-shadow:0 4px 16px currentColor}
+.shopitem .iname{font-size:15.5px;font-weight:950;line-height:1.25}
+.rarity{display:inline-block;margin-top:5px;padding:2.5px 10px;border-radius:999px;font-size:11px;
+  font-weight:950;letter-spacing:.8px;text-transform:uppercase}
+.rarity.common{background:#2a3350;color:#aebadd;border:1px solid #46536f}
+.rarity.rare{background:#123a4d;color:#5cd6ff;border:1px solid #1f7ea8;box-shadow:0 0 12px #5cd6ff33}
+.rarity.epic{background:#3a1d5e;color:#d3a6ff;border:1px solid var(--purple);box-shadow:0 0 14px #995cff55}
+.rarity.base{background:#173a2e;color:var(--cyan);border:1px solid #1f7a5f}
+.shopitem .idesc{font-size:12px;color:var(--muted);line-height:1.45;margin:7px 0 11px;min-height:35px}
+.shopitem .ownedtag{position:absolute;top:9px;right:9px;z-index:2;font-size:10.5px;font-weight:950;letter-spacing:.5px;
+  color:var(--cyan);background:#14202e;border:1px solid #1f7a5f;border-radius:999px;padding:3px 8px}
+.buybtn{width:100%;min-height:46px;border-radius:13px;font-size:14.5px;font-weight:950;letter-spacing:.3px;
+  color:#2a1d00;background:linear-gradient(180deg,#ffe29a,var(--gold) 60%,#e0a81e);
+  box-shadow:0 4px 0 #9a7010,0 10px 20px #ffc94d33;transition:transform .1s}
+.buybtn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #9a7010}
+.buybtn:disabled{opacity:.42;filter:grayscale(.55);cursor:not-allowed;box-shadow:none}
+.buybtn.equip{color:#fff;background:linear-gradient(180deg,#b07dff,var(--purple) 60%,var(--purple2));
+  box-shadow:0 4px 0 #45218a,0 10px 20px #995cff33}
+.buybtn.equipped{color:#0b2b22;background:linear-gradient(180deg,#7df0d2,var(--cyan) 60%,#2bb894);
+  box-shadow:0 4px 0 #177a5f;cursor:default}
+.storenote{flex:none;text-align:center;color:#7d879c;font-size:12px;padding:0 8px 8px;line-height:1.5}
+@media(min-width:700px){#storegrid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:430px){
+  .balancepill{font-size:12.5px;padding:6px 10px}
+  .brand{font-size:15.5px;letter-spacing:1.8px}
+  .shopitem .idesc{min-height:0}
+}
+
+/* награда и эффект победы на экране результата */
+.dialog{position:relative;overflow:hidden}
+.rewardline{margin-top:14px;display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:999px;
+  font-size:17px;font-weight:950;color:#2a1d00;background:linear-gradient(180deg,#ffe29a,var(--gold));
+  border:1.5px solid #fff0c2;box-shadow:0 8px 22px #ffc94d55}
+.rewardline small{font-size:12px;font-weight:850;color:#6b4d00}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#fx i{position:absolute;top:-24px;border-radius:2px;opacity:0;animation:fxfall 2.6s ease-in forwards}
+@keyframes fxfall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}
+  100%{opacity:0;transform:translateY(430px) rotate(620deg)}}
+
+/* косметика: рубашки карт */
+body[data-cardback="grid"] .back,body[data-cardback="grid"] .seat .fanbacks i{
+  background:repeating-linear-gradient(0deg,#0d2b3a 0 4px,#14607e 4px 6px),
+             repeating-linear-gradient(90deg,#0d2b3a 0 4px,#14607e 4px 6px);border-color:#9be8ff}
+body[data-cardback="stars"] .back,body[data-cardback="stars"] .seat .fanbacks i{
+  background:radial-gradient(circle at 25% 30%,#fff 0 1.6px,transparent 2.6px),
+             radial-gradient(circle at 70% 55%,#ffe9b0 0 1.4px,transparent 2.4px),
+             radial-gradient(circle at 45% 78%,#b79aff 0 1.6px,transparent 2.6px),
+             linear-gradient(165deg,#1b1040,#0a0620);border-color:#b79aff}
+body[data-cardback="amethyst"] .back,body[data-cardback="amethyst"] .seat .fanbacks i{
+  background:conic-gradient(from 45deg,#3a1d5e,#995cff,#2c1450,#d3a6ff,#3a1d5e);border-color:var(--gold);
+  box-shadow:inset 0 0 0 3px #2c1450,0 0 16px #995cff88,2px 4px 10px #000a}
+/* косметика: игровые столы */
+body[data-table="cosmos"] #table{border-color:#0d1b3a;
+  background:radial-gradient(ellipse 72% 62% at 50% 46%,#1d3a7a 0%,#12244f 45%,#0a142e 75%,#060b1c 100%);
+  box-shadow:inset 0 0 0 2px #5cb8ff66,inset 0 0 60px #02040acc,inset 0 18px 44px #5cb8ff26,0 18px 44px #000c,0 0 42px #5cb8ff2e}
+body[data-table="sapphire"] #table{border-color:#07303a;
+  background:radial-gradient(ellipse 72% 62% at 50% 46%,#0f5e6e 0%,#0a3d4d 45%,#06222e 75%,#04141c 100%);
+  box-shadow:inset 0 0 0 2px #4ce3c166,inset 0 0 60px #02141acc,inset 0 18px 44px #4ce3c126,0 18px 44px #000c,0 0 42px #4ce3c12e}
+body[data-table="goldarena"] #table{border-color:#4a3408;
+  background:radial-gradient(ellipse 72% 62% at 50% 46%,#6e5212 0%,#4a360c 45%,#2c2006 75%,#171003 100%);
+  box-shadow:inset 0 0 0 2px #ffc94d88,inset 0 0 60px #100a02cc,inset 0 18px 44px #ffc94d33,0 18px 44px #000c,0 0 48px #ffc94d40}
+body[data-table="goldarena"] #table::before{border-color:#ffc94d55}
+/* косметика: рамки профиля */
+body[data-frame="neon"] #me .avatar,body[data-frame="neon"] .profile-avatar{
+  box-shadow:0 0 0 3px var(--cyan),0 0 18px #4ce3c1aa}
+body[data-frame="gold"] #me .avatar,body[data-frame="gold"] .profile-avatar{
+  box-shadow:0 0 0 3px var(--gold),0 0 20px #ffc94daa}
+body[data-frame="rainbow"] #me .avatar,body[data-frame="rainbow"] .profile-avatar{
+  box-shadow:0 0 0 3px var(--purple),0 0 22px #995cffcc;animation:frameGlow 1.6s ease-in-out infinite alternate}
+@keyframes frameGlow{from{box-shadow:0 0 0 3px #995cff,0 0 14px #995cff88}
+  to{box-shadow:0 0 0 3px #ff5470,0 0 26px #ff5470aa}}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
   <div class="brand"><span class="suit">♠</span>QVZR <span>GAMES</span></div>
+  <span class="balancepill" title="QVZR Coins">🪙 <b data-balance>100</b> QVC</span>
   <button class="topbtn" id="restartTop">⌂ В лобби</button>
 </header>
 
@@ -348,6 +485,16 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
     </div>
     <h1>ДУРАК</h1>
     <div class="tagline">Классическая карточная игра против ботов — <b>без регистрации</b></div>
+  </div>
+  <div class="walletrow">
+    <div class="profilechip">
+      <div class="profile-avatar" id="profileAvatar">😎</div>
+      <div>
+        <div class="pname">Вы</div>
+        <div class="pbal">🪙 <span data-balance>100</span> QVC</div>
+      </div>
+    </div>
+    <button class="storebtn" id="openStore">🛍 QVZR STORE</button>
   </div>
   <div class="lobby">
     <h2>РЕЖИМ ИГРЫ</h2>
@@ -371,6 +518,12 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
       <button class="countbtn" data-count="5">5</button>
       <button class="countbtn" data-count="6">6</button>
     </div>
+    <h2>КОЛОДА</h2>
+    <div class="decks" id="decks">
+      <button class="deckbtn" data-deck="24">24<small>9 — ТУЗ · ДО 4 ИГРОКОВ</small></button>
+      <button class="deckbtn sel" data-deck="36">36<small>6 — ТУЗ · КЛАССИКА</small></button>
+      <button class="deckbtn" data-deck="52">52<small>2 — ТУЗ · ПОЛНАЯ</small></button>
+    </div>
     <h2>ПОДКИДЫВАНИЕ</h2>
     <div class="throws" id="throws">
       <button class="throwbtn sel" data-throw="all">Все игроки</button>
@@ -388,6 +541,17 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
     </div>
     <div class="hint">Коснись карты, чтобы выбрать, ещё раз — чтобы сходить. Или свайпни карту вверх.<br>На ход — 30 секунд, через 10 секунд появится подсказка. Подкидывать можно во время защиты, после отбития и после взятия — по кругу.</div>
   </div>
+</section>
+
+<section id="store" aria-label="Магазин QVZR STORE">
+  <div class="storehead">
+    <button class="backbtn" id="closeStore" aria-label="Назад в лобби">←</button>
+    <h2>QVZR <span>STORE</span></h2>
+    <span class="balancepill">🪙 <b data-balance>100</b> QVC</span>
+  </div>
+  <div class="storecats" id="storeCats"></div>
+  <div id="storegrid"></div>
+  <div class="storenote">Косметика не даёт игровых преимуществ. QVC зарабатываются в игре: +25 за вход каждый день, +15 за победу, +5 за поражение.</div>
 </section>
 
 <section id="game">
@@ -428,19 +592,30 @@ h1{margin:0;font-size:clamp(44px,13vw,72px);font-weight:950;letter-spacing:6px;l
 </div>
 
 <div id="overlay"><div class="dialog">
+  <div id="fx" aria-hidden="true"></div>
   <div class="trophy" id="resultIcon">🏆</div>
   <h2 id="resultTitle">Игра окончена</h2>
   <p id="resultText"></p>
+  <div><span class="rewardline" id="rewardLine" style="display:none">🪙 +15 QVC <small>баланс: 100 QVC</small></span></div>
   <button class="playbtn" id="newGame">СЫГРАТЬ ЕЩЁ</button>
   <button class="tolobby" id="toLobby">Вернуться в лобби</button>
 </div></div>
+<div id="toast" role="status"></div>
 
 <script>
 'use strict';
 (()=>{
 const suits=['♠','♥','♦','♣'];
-const ranks=['6','7','8','9','10','J','Q','K','A'];
+/* Полный ряд достоинств: значения едины для всех размеров колоды,
+   поэтому сортировка, битьё, подсказки и боты не зависят от колоды. */
+const ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const values=Object.fromEntries(ranks.map((r,i)=>[r,i]));
+const DECK_RANKS={
+  24:['9','10','J','Q','K','A'],
+  36:['6','7','8','9','10','J','Q','K','A'],
+  52:ranks
+};
+function maxPlayersForDeck(deckSize){return deckSize===24?4:6}
 const $=id=>document.getElementById(id);
 const BOT_NAMES=['Макс','Анна','Дима','Ольга','Сергей'];
 const BOT_FACES=['🦊','🐼','🦁','🐸','🦉'];
@@ -463,9 +638,298 @@ const SPEEDS={
   fast:{think:[900,1200],afterCard:550,roundEnd:1100,flash:1600,cardAnim:420,bannerAnim:400}
 };
 let state=null,selected=null,botTimer=null,paceTimer=null,flashTimer=null,inputLocked=false;
-let chosenMode='throw',chosenCount=3,chosenSpeed='calm',chosenThrowMode='all',lastBanner='',freshCardId=null,gameSeq=0;
+let chosenMode='throw',chosenCount=3,chosenSpeed='calm',chosenThrowMode='all',chosenDeckSize=36,lastBanner='',freshCardId=null,gameSeq=0;
 const TURN_SECONDS=30,HINT_AFTER_SECONDS=10,TIMER_CIRC=2*Math.PI*29;
 let turnInterval=null,turnDeadline=0,hintShown=false,hintCardId=null,hintText='',hintAction=null;
+
+/* ---------- QVC, магазин и сохранения (localStorage) ---------- */
+const SAVE_KEY='qvzr_save',SAVE_VERSION=1;
+const STARTER_QVC=100,DAILY_QVC=25,WIN_QVC=15,LOSE_QVC=5;
+const STORE_CATEGORIES=[
+  {id:'cardback',title:'Рубашки'},
+  {id:'table',title:'Столы'},
+  {id:'avatar',title:'Аватары'},
+  {id:'frame',title:'Рамки'},
+  {id:'effect',title:'Эффекты победы'}
+];
+/* Цены строго по редкости: рубашки 300/700/1500, столы 500/1200/2500,
+   аватары 150/350/700, рамки 250/600/1200, эффекты 400/900/2000.
+   Базовый предмет каждой категории бесплатный и уже у игрока. */
+const STORE_ITEMS=[
+  {id:'back-classic',cat:'cardback',rarity:'base',price:0,name:'Классика QVZR',
+   desc:'Фирменная фиолетовая рубашка QVZR GAMES.',
+   art:'background:repeating-linear-gradient(45deg,#2c2350 0 5px,#5537a0 5px 8px)'},
+  {id:'back-grid',cat:'cardback',rarity:'common',price:300,name:'Неоновая сетка',
+   desc:'Бирюзовая цифровая сетка на тёмном фоне.',css:'grid',
+   art:'background:repeating-linear-gradient(0deg,#0d2b3a 0 4px,#14607e 4px 6px),repeating-linear-gradient(90deg,#0d2b3a 0 4px,#14607e 4px 6px);border-color:#9be8ff'},
+  {id:'back-stars',cat:'cardback',rarity:'rare',price:700,name:'Звёздная пыль',
+   desc:'Глубокий космос со звёздами на каждой карте.',css:'stars',
+   art:'background:radial-gradient(circle at 25% 30%,#fff 0 1.6px,transparent 2.6px),radial-gradient(circle at 70% 55%,#ffe9b0 0 1.4px,transparent 2.4px),radial-gradient(circle at 45% 78%,#b79aff 0 1.6px,transparent 2.6px),linear-gradient(165deg,#1b1040,#0a0620);border-color:#b79aff'},
+  {id:'back-amethyst',cat:'cardback',rarity:'epic',price:1500,name:'Королевский аметист',
+   desc:'Переливающийся аметист с золотой окантовкой.',css:'amethyst',
+   art:'background:conic-gradient(from 45deg,#3a1d5e,#995cff,#2c1450,#d3a6ff,#3a1d5e);border-color:#ffc94d'},
+
+  {id:'table-classic',cat:'table',rarity:'base',price:0,name:'Фиолетовый QVZR',
+   desc:'Фирменный стол в палитре QVZR GAMES.',
+   art:'background:radial-gradient(ellipse 72% 62% at 50% 46%,#3b2c72,#181d33)'},
+  {id:'table-cosmos',cat:'table',rarity:'common',price:500,name:'Глубокий космос',
+   desc:'Тёмно-синий стол с холодным неоновым краем.',css:'cosmos',
+   art:'background:radial-gradient(ellipse 72% 62% at 50% 46%,#1d3a7a,#0a142e);border-color:#0d1b3a'},
+  {id:'table-sapphire',cat:'table',rarity:'rare',price:1200,name:'Сапфировая глубина',
+   desc:'Бирюзово-сапфировый стол с мягким свечением.',css:'sapphire',
+   art:'background:radial-gradient(ellipse 72% 62% at 50% 46%,#0f5e6e,#06222e);border-color:#07303a'},
+  {id:'table-gold',cat:'table',rarity:'epic',price:2500,name:'Золотая арена',
+   desc:'Стол чемпиона: тёмное золото и тёплый неон.',css:'goldarena',
+   art:'background:radial-gradient(ellipse 72% 62% at 50% 46%,#6e5212,#2c2006);border-color:#4a3408'},
+
+  {id:'avatar-classic',cat:'avatar',rarity:'base',price:0,name:'Классика',
+   desc:'Фирменный аватар игрока QVZR.',face:'😎',
+   art:'background:linear-gradient(160deg,#b07dff,#6d3bd1)'},
+  {id:'avatar-robot',cat:'avatar',rarity:'common',price:150,name:'Робот Q-1',
+   desc:'Холодный расчёт и ни одной эмоции.',face:'🤖',
+   art:'background:linear-gradient(160deg,#5cb8ff,#2b6fe0)'},
+  {id:'avatar-unicorn',cat:'avatar',rarity:'rare',price:350,name:'Неоновый единорог',
+   desc:'Редкий гость за карточным столом.',face:'🦄',
+   art:'background:linear-gradient(160deg,#ff7db1,#d63d7e)'},
+  {id:'avatar-dragon',cat:'avatar',rarity:'epic',price:700,name:'Дракон QVZR',
+   desc:'Эпический аватар для тех, кто не боится козырей.',face:'🐲',
+   art:'background:linear-gradient(160deg,#5ce08a,#1f9d55)'},
+
+  {id:'frame-classic',cat:'frame',rarity:'base',price:0,name:'Стандартная',
+   desc:'Обычная рамка профиля.',art:'box-shadow:none'},
+  {id:'frame-neon',cat:'frame',rarity:'common',price:250,name:'Неон',
+   desc:'Бирюзовое неоновое кольцо вокруг аватара.',css:'neon',
+   art:'box-shadow:0 0 0 3px #4ce3c1,0 0 18px #4ce3c1aa'},
+  {id:'frame-gold',cat:'frame',rarity:'rare',price:600,name:'Золото',
+   desc:'Золотая рамка с тёплым свечением.',css:'gold',
+   art:'box-shadow:0 0 0 3px #ffc94d,0 0 20px #ffc94daa'},
+  {id:'frame-rainbow',cat:'frame',rarity:'epic',price:1200,name:'Радужный перелив',
+   desc:'Живая рамка, переливающаяся фиолетовым и розовым.',css:'rainbow',
+   art:'box-shadow:0 0 0 3px #995cff,0 0 22px #995cffcc'},
+
+  {id:'effect-classic',cat:'effect',rarity:'base',price:0,name:'Классический трофей',
+   desc:'Спокойный экран победы без эффектов.',glyphs:'🏆',color:'#ffc94d'},
+  {id:'effect-confetti',cat:'effect',rarity:'common',price:400,name:'Конфетти',
+   desc:'Разноцветное конфетти на экране победы.',glyphs:'🎉 ✦ 🎊',color:'#ff7db1',
+   colors:['#ff5470','#ffc94d','#4ce3c1','#995cff','#5cb8ff']},
+  {id:'effect-sparks',cat:'effect',rarity:'rare',price:900,name:'Неоновые искры',
+   desc:'Фиолетово-бирюзовые искры в стиле QVZR.',glyphs:'✦ ✧ ✦',color:'#995cff',
+   colors:['#995cff','#4ce3c1','#d3a6ff','#5cd6ff']},
+  {id:'effect-goldrain',cat:'effect',rarity:'epic',price:2000,name:'Золотой дождь',
+   desc:'Эпический дождь из золотых монет QVC.',glyphs:'🪙 ✦ 🪙',color:'#ffc94d',
+   colors:['#ffc94d','#ffe29a','#e0a81e','#fff3c4']}
+];
+const RARITY_LABELS={base:'Базовый',common:'Обычный',rare:'Редкий',epic:'Эпический'};
+function storeItem(id){return STORE_ITEMS.find(i=>i.id===id)||null}
+function baseItemId(cat){return STORE_ITEMS.find(i=>i.cat===cat&&i.rarity==='base').id}
+
+let memorySave=null; /* запасное хранилище, если localStorage недоступен */
+function storageGet(){
+  try{return localStorage.getItem(SAVE_KEY)}catch(e){return memorySave}
+}
+function storageSet(text){
+  memorySave=text;
+  try{localStorage.setItem(SAVE_KEY,text)}catch(e){/* игра не падает без localStorage */}
+}
+function defaultSave(){
+  const owned=[],equipped={};
+  STORE_CATEGORIES.forEach(c=>{owned.push(baseItemId(c.id));equipped[c.id]=baseItemId(c.id)});
+  return {version:SAVE_VERSION,balance:STARTER_QVC,starterGranted:true,
+    lastDailyBonus:null,rewardedGameIds:[],owned,equipped,
+    settings:{mode:'throw',count:3,speed:'calm',throwMode:'all',deckSize:36}};
+}
+/* Безопасная миграция: валидные данные сохраняются, битые поля заменяются
+   значениями по умолчанию. Стартовые 100 QVC начисляются только новому
+   игроку (нет сохранения или нет флага выдачи и баланса) и никогда повторно. */
+function normalizeSave(raw){
+  const save=defaultSave();
+  if(!raw||typeof raw!=='object')return save;
+  const hadStarter=raw.starterGranted===true;
+  if(Number.isFinite(raw.balance)&&raw.balance>=0)save.balance=Math.floor(raw.balance);
+  else if(hadStarter)save.balance=0;
+  save.starterGranted=true;
+  if(typeof raw.lastDailyBonus==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(raw.lastDailyBonus))
+    save.lastDailyBonus=raw.lastDailyBonus;
+  if(Array.isArray(raw.rewardedGameIds))
+    save.rewardedGameIds=raw.rewardedGameIds.filter(x=>typeof x==='string').slice(-200);
+  if(Array.isArray(raw.owned))
+    raw.owned.forEach(id=>{if(storeItem(id)&&!save.owned.includes(id))save.owned.push(id)});
+  if(raw.equipped&&typeof raw.equipped==='object')
+    STORE_CATEGORIES.forEach(c=>{
+      const id=raw.equipped[c.id],item=id&&storeItem(id);
+      if(item&&item.cat===c.id&&save.owned.includes(id))save.equipped[c.id]=id;
+    });
+  const s=raw.settings;
+  if(s&&typeof s==='object'){
+    if(s.mode==='throw'||s.mode==='transfer')save.settings.mode=s.mode;
+    if(s.speed==='calm'||s.speed==='normal'||s.speed==='fast')save.settings.speed=s.speed;
+    if(s.throwMode==='all'||s.throwMode==='neighbors')save.settings.throwMode=s.throwMode;
+    if(DECK_RANKS[s.deckSize])save.settings.deckSize=s.deckSize;
+    if(Number.isInteger(s.count)&&s.count>=2&&s.count<=6)save.settings.count=s.count;
+    save.settings.count=Math.min(save.settings.count,maxPlayersForDeck(save.settings.deckSize));
+  }
+  save.version=SAVE_VERSION;
+  return save;
+}
+function loadSave(){
+  let raw=null;
+  const text=storageGet();
+  if(text){try{raw=JSON.parse(text)}catch(e){raw=null}}
+  return normalizeSave(raw);
+}
+let save=loadSave();
+function persistSave(){storageSet(JSON.stringify(save))}
+function saveSettings(){
+  save.settings={mode:chosenMode,count:chosenCount,speed:chosenSpeed,
+    throwMode:chosenThrowMode,deckSize:chosenDeckSize};
+  persistSave();
+}
+/* Календарный день по Europe/Warsaw независимо от часового пояса устройства. */
+function warsawToday(now){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',
+    year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now||new Date());
+  const get=t=>parts.find(p=>p.type===t).value;
+  return get('year')+'-'+get('month')+'-'+get('day');
+}
+let toastTimer=null;
+function showToast(text){
+  const el=$('toast');if(!el)return;
+  el.textContent=text;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3400);
+}
+function updateBalanceUI(){
+  document.querySelectorAll('[data-balance]').forEach(el=>{el.textContent=save.balance});
+}
+function checkDailyBonus(){
+  const today=warsawToday();
+  if(save.lastDailyBonus===today)return false;
+  save.lastDailyBonus=today;
+  save.balance+=DAILY_QVC;
+  persistSave();updateBalanceUI();
+  showToast('🎁 Ежедневный бонус: +'+DAILY_QVC+' QVC');
+  return true;
+}
+function newGameId(){
+  return 'g'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+'-'+(++gameSeq);
+}
+/* Награда за завершённую партию: ровно один раз на уникальный gameId.
+   ID пишется в сохранение вместе с начислением, поэтому перезагрузка,
+   повторное открытие результата и рестарт не начисляют повторно.
+   Незавершённая партия награды не даёт. Ничья — как победа (+15). */
+function grantGameReward(){
+  if(!state||!state.finished||!state.result||!state.gameId)return 0;
+  if(state.rewardAmount!=null)return state.rewardAmount;
+  if(save.rewardedGameIds.includes(state.gameId)){state.rewardAmount=0;return 0}
+  const amount=(state.result.draw||!state.result.loserHuman)?WIN_QVC:LOSE_QVC;
+  save.rewardedGameIds.push(state.gameId);
+  if(save.rewardedGameIds.length>200)save.rewardedGameIds=save.rewardedGameIds.slice(-200);
+  save.balance+=amount;
+  state.rewardAmount=amount;
+  persistSave();updateBalanceUI();
+  return amount;
+}
+function equippedItem(cat){return storeItem(save.equipped[cat])||storeItem(baseItemId(cat))}
+function applyCosmetics(){
+  const body=document.body;
+  if(body&&body.dataset){
+    body.dataset.cardback=equippedItem('cardback').css||'classic';
+    body.dataset.table=equippedItem('table').css||'classic';
+    body.dataset.frame=equippedItem('frame').css||'classic';
+  }
+  const avatar=equippedItem('avatar'),profile=$('profileAvatar');
+  if(profile){profile.textContent=avatar.face||'😎';profile.style.cssText=avatar.art||''}
+}
+function buyItem(id){
+  const item=storeItem(id);
+  if(!item||save.owned.includes(id))return false;
+  if(save.balance<item.price)return false;
+  save.balance-=item.price;
+  save.owned.push(id);
+  save.equipped[item.cat]=id; /* покупка сразу надевается */
+  persistSave();updateBalanceUI();applyCosmetics();renderStore();
+  showToast('🛍 Куплено: '+item.name);
+  return true;
+}
+function equipItem(id){
+  const item=storeItem(id);
+  if(!item||!save.owned.includes(id))return false;
+  save.equipped[item.cat]=id;
+  persistSave();applyCosmetics();renderStore();
+  return true;
+}
+let storeCategory='cardback';
+function previewHTML(item){
+  if(item.cat==='cardback')
+    return '<div class="pv-cardback" style="'+item.art+'">Q</div>';
+  if(item.cat==='table')
+    return '<div class="pv-table" style="'+item.art+'">QVZR</div>';
+  if(item.cat==='avatar')
+    return '<div class="pv-avatar" style="'+item.art+'">'+item.face+'</div>';
+  if(item.cat==='frame')
+    return '<div class="pv-frame" style="'+item.art+'">'+(equippedItem('avatar').face||'😎')+'</div>';
+  return '<div class="pv-effect" style="color:'+item.color+'">'+item.glyphs+'</div>';
+}
+function renderStore(){
+  const cats=$('storeCats'),grid=$('storegrid');
+  if(!cats||!grid)return;
+  cats.innerHTML='';
+  STORE_CATEGORIES.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='catbtn'+(c.id===storeCategory?' sel':'');
+    btn.textContent=c.title;
+    btn.addEventListener('click',()=>{storeCategory=c.id;renderStore()});
+    cats.appendChild(btn);
+  });
+  grid.innerHTML='';
+  STORE_ITEMS.filter(i=>i.cat===storeCategory).forEach(item=>{
+    const owned=save.owned.includes(item.id);
+    const equipped=save.equipped[item.cat]===item.id;
+    const afford=save.balance>=item.price;
+    const el=document.createElement('div');
+    el.className='shopitem'+(equipped?' equipped':'');
+    let button;
+    if(equipped)button='<button class="buybtn equipped" disabled>Надето ✓</button>';
+    else if(owned)button='<button class="buybtn equip" data-equip="'+item.id+'">Надеть</button>';
+    else if(afford)button='<button class="buybtn" data-buy="'+item.id+'">Купить · 🪙 '+item.price+' QVC</button>';
+    else button='<button class="buybtn" disabled>Не хватает QVC · '+item.price+'</button>';
+    el.innerHTML=(owned?'<span class="ownedtag">Куплено</span>':'')+
+      '<div class="preview">'+previewHTML(item)+'</div>'+
+      '<div class="iname">'+item.name+'</div>'+
+      '<span class="rarity '+item.rarity+'">'+RARITY_LABELS[item.rarity]+'</span>'+
+      '<div class="idesc">'+item.desc+'</div>'+button;
+    grid.appendChild(el);
+  });
+  grid.querySelectorAll('[data-buy]').forEach(btn=>
+    btn.addEventListener('click',()=>buyItem(btn.dataset.buy)));
+  grid.querySelectorAll('[data-equip]').forEach(btn=>
+    btn.addEventListener('click',()=>equipItem(btn.dataset.equip)));
+  updateBalanceUI();
+}
+function openStore(){
+  $('setup').style.display='none';$('game').style.display='none';
+  $('store').style.display='flex';renderStore();
+}
+function closeStore(){
+  $('store').style.display='none';$('setup').style.display='flex';
+  updateBalanceUI();
+}
+/* Эффект победы на экране результата (только победа/ничья человека). */
+function spawnVictoryEffect(){
+  const fx=$('fx');if(!fx)return;
+  fx.innerHTML='';
+  const item=equippedItem('effect');
+  if(!item.colors)return;
+  for(let i=0;i<42;i++){
+    const p=document.createElement('i');
+    const size=5+Math.random()*7;
+    p.style.left=(Math.random()*100)+'%';
+    p.style.width=size+'px';p.style.height=(size*0.55)+'px';
+    p.style.background=item.colors[i%item.colors.length];
+    p.style.animationDelay=(Math.random()*0.9)+'s';
+    fx.appendChild(p);
+  }
+}
 
 function pace(){return SPEEDS[state?state.speed:chosenSpeed]||SPEEDS.calm}
 function thinkDelay(){const range=pace().think;return Math.round(range[0]+Math.random()*(range[1]-range[0]))}
@@ -588,7 +1052,12 @@ function handleTurnTimeout(){
 }
 
 /* ---------- игровое ядро: состояние и правила без отрисовки ---------- */
-function makeDeck(){const deck=[];for(const suit of suits)for(const rank of ranks)deck.push({suit,rank,id:rank+suit});for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}return deck}
+function makeDeck(deckSize){
+  const deckRanks=DECK_RANKS[deckSize]||DECK_RANKS[36],deck=[];
+  for(const suit of suits)for(const rank of deckRanks)deck.push({suit,rank,id:rank+suit});
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  return deck;
+}
 function next(i){let n=(i+1)%state.players.length,attempts=0;while(state.players[n].hand.length===0&&state.deck.length===0&&attempts<state.players.length){n=(n+1)%state.players.length;attempts++}return n}
 function isTrump(c){return c.suit===state.trump}
 function value(c){return values[c.rank]}
@@ -647,7 +1116,9 @@ function beginThrowCircle(){
 }
 
 function createInitialState(options){
-  const count=options.count;
+  const deckSize=DECK_RANKS[options.deckSize]?options.deckSize:36;
+  /* Невозможная раздача не допускается: 24 карты — максимум 4 игрока. */
+  const count=Math.max(2,Math.min(options.count,maxPlayersForDeck(deckSize)));
   /* Первый ход — у владельца младшего козыря. Если козырей нет ни у кого
      (все козыри остались в колоде), раздачу повторяем, но не бесконечно:
      максимум MAX_DEAL_ATTEMPTS попыток, дальше честный фолбэк — первый ход
@@ -655,12 +1126,12 @@ function createInitialState(options){
   const MAX_DEAL_ATTEMPTS=20;
   let deck=null,players=null,trump=null,trumpCard=null,first=-1,redealt=false,fallback=false;
   for(let attempt=1;attempt<=MAX_DEAL_ATTEMPTS;attempt++){
-    deck=makeDeck();
+    deck=makeDeck(deckSize);
     players=Array.from({length:count},(_,i)=>({
       id:i,name:i===0?'Вы':BOT_NAMES[i-1],hand:[],human:i===0
     }));
     for(let n=0;n<6;n++)for(let i=0;i<count;i++)players[i].hand.push(deck.pop());
-    /* При 6 игроках колода раздаётся полностью: козырь определяет последняя розданная карта. */
+    /* Когда колода раздаётся полностью (24/4, 36/6), козырь определяет последняя розданная карта. */
     trumpCard=deck.length?deck[deck.length-1]:players[count-1].hand[players[count-1].hand.length-1];
     trump=trumpCard.suit;
     let lowest=99;first=-1;
@@ -682,6 +1153,7 @@ function createInitialState(options){
      не больше руки защитника в начале раунда. */
   const defenderStartCount=players[defender].hand.length;
   return {mode:options.mode,speed:options.speed,throwMode:options.throwMode||'all',
+    deckSize,gameId:options.gameId||newGameId(),rewardAmount:null,
     players,deck,trump,trumpCard,
     attacker:first,defender,table:[],phase:'attack',
     defenderStartCount,roundLimit:Math.min(5,defenderStartCount),
@@ -696,9 +1168,10 @@ function createInitialState(options){
 
 function startGame(){
   gameSeq++;clearTimers();inputLocked=false;selected=null;freshCardId=null;lastBanner='';
-  state=createInitialState({mode:chosenMode,count:chosenCount,speed:chosenSpeed,throwMode:chosenThrowMode});
+  state=createInitialState({mode:chosenMode,count:chosenCount,speed:chosenSpeed,
+    throwMode:chosenThrowMode,deckSize:chosenDeckSize,gameId:newGameId()});
   setSpeedVisual(state.speed);
-  $('setup').style.display='none';$('game').style.display='flex';
+  $('setup').style.display='none';$('store').style.display='none';$('game').style.display='flex';
   $('overlay').style.display='none';$('restartTop').style.display='inline-flex';
   render();startTurnTimer(0);updateTimerUI();
   if(state.attacker!==0)scheduleBot();
@@ -1023,17 +1496,30 @@ function canInteract(){return isHumanTurn()&&!inputLocked}
 
 function render(){
   if(!state)return;
-  $('roundLabel').textContent=state.mode==='throw'?'ПОДКИДНОЙ':'ПЕРЕВОДНОЙ';
+  $('roundLabel').textContent=(state.mode==='throw'?'ПОДКИДНОЙ':'ПЕРЕВОДНОЙ')+' · '+state.deckSize;
   $('deckLabel').textContent=state.deck.length;
   $('trumpLabel').textContent=state.trump;
   $('trumpPill').classList.toggle('red','♥♦'.includes(state.trump));
   if(state.finished&&state.result){
     const result=state.result;
+    /* Награда начисляется один раз на gameId; повторная отрисовка
+       экрана результата баланс не меняет. */
+    const reward=grantGameReward();
     $('resultIcon').textContent=result.draw?'🤝':(result.loserHuman?'🃏':'🏆');
     $('resultTitle').textContent=result.draw?'Ничья!':(result.loserHuman?'Вы — дурак!':result.loserName+' — дурак!');
     $('resultText').textContent=result.draw?'Все игроки избавились от карт одновременно.':
       (result.loserHuman?'У вас остались карты, остальные вышли из игры. Поздравляем победителей!':
        'У игрока '+result.loserName+' остались карты. Вы вышли из игры — победа!');
+    const rewardLine=$('rewardLine');
+    if(reward>0){
+      rewardLine.style.display='inline-flex';
+      rewardLine.innerHTML='🪙 +'+reward+' QVC <small>баланс: '+save.balance+' QVC</small>';
+    }else rewardLine.style.display='none';
+    if(!state.fxShown){
+      state.fxShown=true;
+      if(result.draw||!result.loserHuman)spawnVictoryEffect();
+      else $('fx').innerHTML='';
+    }
     $('overlay').style.display='flex';
   }else{
     $('overlay').style.display='none';
@@ -1107,8 +1593,9 @@ function render(){
   /* свой аватар */
   const me=$('me'),human=state.players[0];
   me.className=isHumanTurn()?'active':'';
+  const myAvatar=equippedItem('avatar');
   me.innerHTML='<div class="avatarwrap">'+(isHumanTurn()&&!state.resolving?timerHTML():'')+
-    '<div class="avatar" style="background:linear-gradient(160deg,#b07dff,#6d3bd1)">😎</div>'+
+    '<div class="avatar" style="'+myAvatar.art+'">'+(myAvatar.face||'😎')+'</div>'+
     '<div class="badge">'+human.hand.length+'</div></div><span class="name">Вы</span>';
 
   /* рука веером */
@@ -1234,38 +1721,71 @@ function scheduleBot(){
 }
 
 /* ---------- лобби и кнопки ---------- */
+function syncLobbyUI(){
+  /* Колода 24 — максимум 4 игрока: 5/6 недоступны, выбор ограничивается. */
+  chosenCount=Math.min(chosenCount,maxPlayersForDeck(chosenDeckSize));
+  document.querySelectorAll('.modecard').forEach(b=>
+    b.classList.toggle('sel',b.dataset.mode===chosenMode));
+  document.querySelectorAll('.countbtn').forEach(b=>{
+    b.classList.toggle('sel',Number(b.dataset.count)===chosenCount);
+    b.disabled=Number(b.dataset.count)>maxPlayersForDeck(chosenDeckSize);
+  });
+  document.querySelectorAll('.deckbtn').forEach(b=>
+    b.classList.toggle('sel',Number(b.dataset.deck)===chosenDeckSize));
+  document.querySelectorAll('.throwbtn').forEach(b=>
+    b.classList.toggle('sel',b.dataset.throw===chosenThrowMode));
+  document.querySelectorAll('.speedbtn').forEach(b=>
+    b.classList.toggle('sel',b.dataset.speed===chosenSpeed));
+}
 document.querySelectorAll('.modecard').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    chosenMode=btn.dataset.mode;
-    document.querySelectorAll('.modecard').forEach(b=>b.classList.toggle('sel',b===btn));
+    chosenMode=btn.dataset.mode;syncLobbyUI();saveSettings();
   });
 });
 document.querySelectorAll('.countbtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    chosenCount=Number(btn.dataset.count);
-    document.querySelectorAll('.countbtn').forEach(b=>b.classList.toggle('sel',b===btn));
+    if(btn.disabled)return;
+    chosenCount=Number(btn.dataset.count);syncLobbyUI();saveSettings();
+  });
+});
+document.querySelectorAll('.deckbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    chosenDeckSize=Number(btn.dataset.deck);syncLobbyUI();saveSettings();
   });
 });
 document.querySelectorAll('.throwbtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
-    chosenThrowMode=btn.dataset.throw;
-    document.querySelectorAll('.throwbtn').forEach(b=>b.classList.toggle('sel',b===btn));
+    chosenThrowMode=btn.dataset.throw;syncLobbyUI();saveSettings();
   });
 });
 document.querySelectorAll('.speedbtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     chosenSpeed=btn.dataset.speed;
-    setSpeedVisual(chosenSpeed);
-    document.querySelectorAll('.speedbtn').forEach(b=>b.classList.toggle('sel',b===btn));
+    setSpeedVisual(chosenSpeed);syncLobbyUI();saveSettings();
   });
 });
+$('openStore').addEventListener('click',openStore);
+$('closeStore').addEventListener('click',closeStore);
 function toLobby(){
   gameSeq++;clearTimers();state=null;inputLocked=false;selected=null;freshCardId=null;
   setSpeedVisual(chosenSpeed);
-  $('game').style.display='none';$('setup').style.display='flex';
+  $('game').style.display='none';$('store').style.display='none';$('setup').style.display='flex';
   $('overlay').style.display='none';$('restartTop').style.display='none';
+  updateBalanceUI();
 }
+/* ---------- инициализация: сохранение, настройки, ежедневный бонус ---------- */
+chosenMode=save.settings.mode;
+chosenCount=save.settings.count;
+chosenSpeed=save.settings.speed;
+chosenThrowMode=save.settings.throwMode;
+chosenDeckSize=save.settings.deckSize;
+persistSave(); /* фиксируем миграцию/стартовый баланс ровно один раз */
 setSpeedVisual(chosenSpeed);
+syncLobbyUI();
+applyCosmetics();
+updateBalanceUI();
+renderStore();
+checkDailyBonus();
 $('start').addEventListener('click',startGame);
 $('restartTop').addEventListener('click',toLobby);
 $('toLobby').addEventListener('click',toLobby);
