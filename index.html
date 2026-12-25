@@ -637,6 +637,162 @@ body.in-game #toast{bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(-
   .statsgrid{grid-template-columns:repeat(5,1fr)}
 }
 
+
+/* ============================================================
+   ЭКРАН ПАРТИИ v2 — минималистичная композиция:
+   соперники компактной строкой сверху, большой плоский стол,
+   колода+козырь слева, отбой маленький справа внизу,
+   кнопки только доступные, баннер и подсказка временные.
+   Хаб, магазин и профиль этим блоком не затрагиваются.
+   ============================================================ */
+body.in-game #app{background:radial-gradient(ellipse 90% 42% at 50% -8%,#2a1c52 0%,transparent 62%),
+  linear-gradient(180deg,#100b20,#080612)}
+body.in-game header{height:44px;padding:0 4px}
+body.in-game .brand{font-size:14px;letter-spacing:2px;gap:7px}
+body.in-game .brand .logosym{width:30px;height:29px;filter:none}
+.topbtn{background:#ffffff0d;border:1px solid #ffffff26;border-radius:999px;
+  padding:6px 13px;font-size:12.5px;font-weight:800;min-height:32px;color:#cfc7ee}
+#game{gap:2px}
+.status{display:none}
+.footer{display:none}
+
+/* --- верхняя зона: соперники одной строкой --- */
+.seat{transform:translateX(-50%);width:76px}
+.seat .fanbacks{display:none}
+.avatarwrap{width:46px;height:46px}
+.avatar{width:46px;height:46px;font-size:25px;border:2.5px solid #ffffff30;box-shadow:0 4px 12px #0009}
+.seat.active .avatar{border-color:var(--cyan);box-shadow:0 0 0 2px #4ce3c140,0 4px 12px #0009}
+.badge{top:-4px;right:-8px;min-width:22px;height:22px;font-size:11.5px;
+  background:#3a1d6e;border:1.5px solid #14102a;box-shadow:0 3px 8px #0009}
+.seat .name{display:block;max-width:76px;margin-top:3px;padding:0;background:none;border:0;
+  font-size:12.5px;font-weight:800;color:#e8e4f7;text-shadow:0 1px 6px #000}
+.seat.active .name{border:0;color:var(--cyan)}
+.seat .role{margin-top:1px;min-height:11px;font-size:8.5px;letter-spacing:.7px;color:#ffc94dcc}
+.timerring{inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px)}
+.timerring circle{stroke-width:3.5}
+.timernum{top:-7px;left:-9px;min-width:24px;height:24px;font-size:12px;border-width:2px;
+  background:#14102a;box-shadow:0 3px 8px #000a}
+
+/* --- центральная зона: большой плоский стол --- */
+#table{inset:102px 2px 2px;border-radius:30px;border:1px solid #995cff38;
+  background:radial-gradient(ellipse 92% 84% at 50% 38%,#2b1d54 0%,#1d133c 58%,#140d2a 100%);
+  box-shadow:inset 0 1px 0 #ffffff14,0 12px 32px #0009}
+#table::before,#table::after{content:none}
+body[data-table="cosmos"] #table{border:1px solid #5cb8ff40;
+  background:radial-gradient(ellipse 92% 84% at 50% 38%,#1a3468 0%,#101f42 58%,#0a142e 100%);
+  box-shadow:inset 0 1px 0 #ffffff14,0 12px 32px #0009}
+body[data-table="sapphire"] #table{border:1px solid #4ce3c140;
+  background:radial-gradient(ellipse 92% 84% at 50% 38%,#0e5566 0%,#093644 58%,#06222e 100%);
+  box-shadow:inset 0 1px 0 #ffffff14,0 12px 32px #0009}
+body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
+  background:radial-gradient(ellipse 92% 84% at 50% 38%,#5e4710 0%,#3d2d09 58%,#241a04 100%);
+  box-shadow:inset 0 1px 0 #ffffff1a,0 12px 32px #0009}
+
+/* пары атака/защита — крупно в центре, со сдвигом от колоды */
+#tablecards{width:min(76%,560px);gap:10px 14px;
+  transform:translate(calc(-50% + 34px),-50%)}
+.attackpair{width:clamp(64px,18vw,78px);height:clamp(90px,25vw,106px)}
+#tablecards .card{width:clamp(56px,16vw,68px);height:clamp(80px,22.5vw,96px);
+  border-radius:9px;box-shadow:0 5px 14px #000a}
+#tablecards .card .corner .r{font-size:19px}
+#tablecards .card .corner .s{font-size:16px}
+#tablecards .card .pip{font-size:36px}
+.card.cover{left:14px;top:10px}
+.card.istrump{border-width:1.5px;box-shadow:0 5px 14px #000a,0 0 8px #ffc94d55}
+
+/* колода и козырь компактно слева, отбой маленький справа внизу */
+.zone{width:72px}
+.zone.left{left:30px;top:50%}
+.zone.right{right:10px;top:auto;bottom:12px;transform:none;width:56px}
+.zone .zlabel{font-size:10.5px;font-weight:800;letter-spacing:1px;color:#b9b0d8;margin-top:6px}
+.zone .zlabel .tsuit{font-size:21px;vertical-align:-3px;color:#ffe9b0}
+.zone .zlabel .tsuit.red{color:#ff7d92}
+.deckstack{width:54px;height:78px}
+.back{border:1.5px solid #b79aff99;border-radius:7px;font-size:16px;
+  box-shadow:inset 0 0 0 3px #1b1438,0 4px 10px #000a}
+.trumpunder{left:-27px;top:6px;width:48px;height:70px;border-width:2px;
+  box-shadow:0 6px 16px #000b,0 0 12px #ffc94d55}
+.trumpunder .corner .r{font-size:17px}
+.trumpunder .corner .s{font-size:14px}
+.trumpunder .pip{font-size:26px}
+.deckempty{width:54px;height:78px;border-width:2px;font-size:38px;box-shadow:0 6px 16px #000b}
+.discardpile{width:42px;height:60px;opacity:.3}
+.discardpile.full{opacity:.92}
+.zone.right .zlabel{font-size:9.5px;white-space:nowrap;margin-top:5px}
+
+/* баннер временный: вспышка события или ход игрока */
+#banner{top:14px;transform:translateX(-50%);max-width:88%;padding:7px 16px;
+  font-size:14px;font-weight:900;letter-spacing:.2px;color:#efeaff;
+  background:#17102ed9;border:1px solid #995cff59;box-shadow:0 6px 18px #0009;
+  opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s}
+#banner.show{opacity:1;visibility:visible}
+#banner.mine{border-color:#4ce3c180;box-shadow:0 6px 18px #0009}
+@keyframes pop{0%{transform:translateX(-50%) scale(.92)}60%{transform:translateX(-50%) scale(1.04)}100%{transform:translateX(-50%) scale(1)}}
+#message{bottom:10px;width:min(66%,520px);font-size:12px;font-weight:650;color:#a99fd0;
+  line-height:1.35;text-shadow:0 1px 6px #000}
+#hint{bottom:38px;padding:7px 15px;font-size:13.5px;font-weight:850;color:#ffe9b0;
+  background:#17102ee6;border:1px solid #ffc94d80;box-shadow:0 8px 20px #000a}
+
+/* --- управление: только доступные действия, зона стабильной высоты --- */
+#controls{height:56px;min-height:56px;align-items:center;padding:4px 10px 0;gap:10px}
+.action{flex:none;min-width:142px;max-width:none;height:48px;padding:0 24px;border-radius:999px;
+  font-size:16px;font-weight:950;letter-spacing:.4px;box-shadow:0 6px 18px #0008}
+.action:active:not(:disabled){transform:scale(.97)}
+#take{background:#e83a56}
+#beat{background:#2fd6ae;color:#06231b}
+#transfer{background:#8b5cf6}
+.action.hintpulse{box-shadow:0 0 0 2.5px var(--gold),0 6px 18px #0008!important}
+
+/* --- нижняя зона: рука крупными картами, аватар компактно слева --- */
+#handwrap{gap:2px;padding:0 2px 10px}
+#me{width:54px;padding-bottom:8px}
+#me .avatarwrap{width:44px;height:44px}
+#me .avatar{width:44px;height:44px;font-size:24px;border-color:#8a6bff}
+#me.active .avatar{border-color:var(--cyan);box-shadow:0 0 0 2px #4ce3c140,0 4px 12px #0009}
+#me .name{display:block;margin-top:2px;padding:0;background:none;border:0;
+  font-size:12px;font-weight:800;color:#e8e4f7}
+#me.active .name{border:0;color:var(--cyan)}
+#me .timernum{left:-8px}
+#hand{min-height:calc(clamp(92px,27vw,120px) + 30px);padding:24px 12px 6px 2px}
+#hand .card{width:clamp(62px,19vw,84px);height:auto;aspect-ratio:5/7;min-width:44px;
+  border-radius:10px;box-shadow:0 6px 16px #000a}
+#hand .card .corner .r{font-size:21px}
+#hand .card .corner .s{font-size:18px}
+#hand .card .pip{font-size:42px}
+#hand .card.playable{box-shadow:0 0 0 2px #4ce3c1b3,0 8px 18px #000a}
+#hand .card.dim{filter:brightness(.68) saturate(.72)}
+#hand .card.selected{transform:rotate(var(--rot,0deg)) translateY(-19px) scale(1.05);
+  box-shadow:0 0 0 2.5px var(--purple),0 14px 26px #000b}
+#hand .card.hinted{box-shadow:0 0 0 2.5px var(--gold),0 10px 22px #000a}
+
+@media(min-width:700px){
+  #table{inset:112px 4px 4px;border-radius:36px}
+  .seat{width:92px}
+  .avatarwrap,.avatar{width:54px;height:54px}.avatar{font-size:29px}
+  .seat .name{max-width:92px;font-size:13.5px}
+  #me{width:64px}#me .avatarwrap,#me .avatar{width:52px;height:52px}#me .avatar{font-size:28px}
+  .zone.left{left:44px}
+  .deckstack{width:62px;height:90px}
+  .trumpunder{width:55px;height:80px;left:-32px}
+  .deckempty{width:62px;height:90px}
+  #banner{font-size:15px}
+}
+@media(max-height:660px){
+  #table{inset:88px 2px 2px}
+  .avatarwrap,.avatar{width:40px;height:40px}.avatar{font-size:22px}
+  .seat .name{font-size:11.5px}
+  #me .avatarwrap,#me .avatar{width:40px;height:40px}#me .avatar{font-size:22px}
+  #controls{height:50px;min-height:50px}
+  .action{height:44px;min-width:128px;font-size:15px}
+  #hand{min-height:calc(clamp(80px,24vw,104px) + 22px);padding-top:18px}
+  #hand .card{width:clamp(56px,17.5vw,74px)}
+  #banner{top:10px;font-size:13px;padding:6px 14px}
+  .deckstack{width:48px;height:70px}
+  .trumpunder{width:43px;height:63px;left:-24px}
+  .deckempty{width:48px;height:70px;font-size:32px}
+  .zone.left{left:26px}
+}
+
 </style>
 </head>
 <body>
@@ -898,13 +1054,14 @@ const BOT_COLORS=[
  'linear-gradient(160deg,#ff9a5c,#e85d3d)','linear-gradient(160deg,#ff7db1,#d63d7e)',
  'linear-gradient(160deg,#ffc94d,#e08a00)','linear-gradient(160deg,#5ce08a,#1f9d55)',
  'linear-gradient(160deg,#5cb8ff,#2b6fe0)'];
-/* позиции соперников вокруг стола: [left%, top%] для каждого числа игроков */
+/* позиции соперников верхней строкой: [left%, top%] для каждого числа игроков;
+   крайние места чуть ниже — лёгкая дуга над столом */
 const SEATS={
- 2:[[50,10]],
- 3:[[17,10],[83,10]],
- 4:[[11,44],[50,10],[89,44]],
- 5:[[11,46],[26,10],[74,10],[89,46]],
- 6:[[11,46],[23,10],[50,9],[77,10],[89,46]]
+ 2:[[50,1]],
+ 3:[[29,1],[71,1]],
+ 4:[[16,2.5],[50,0.5],[84,2.5]],
+ 5:[[12,3],[37,0.5],[63,0.5],[88,3]],
+ 6:[[10,3.5],[30,1],[50,0.5],[70,1],[90,3.5]]
 };
 /* Темп задаётся отдельно от правил: спокойный режим включён по умолчанию. */
 const SPEEDS={
@@ -1921,7 +2078,7 @@ function render(){
     dz.innerHTML='<div class="deckstack"><div class="card trumpunder istrump'+
       ('♥♦'.includes(state.trump)?' red':'')+'">'+cardHTML(state.trumpCard)+'</div>'+
       '<div class="back"></div><div class="back"></div><div class="back">'+state.deck.length+'</div></div>';
-    $('deckCaption').innerHTML='КОЛОДА · '+state.deck.length+'<br>КОЗЫРЬ <span class="tsuit'+
+    $('deckCaption').innerHTML='КОЗЫРЬ <span class="tsuit'+
       ('♥♦'.includes(state.trump)?' red':'')+'">'+state.trump+'</span>';
   }else{
     dz.innerHTML='<div class="deckempty'+('♥♦'.includes(state.trump)?' red':'')+'">'+state.trump+'</div>';
@@ -1946,15 +2103,15 @@ function render(){
       fan+='<i style="transform:rotate('+rot+'deg)"></i>';
     }
     const role=p.hand.length===0?'ВЫШЕЛ':
-      (state.taking&&i===state.defender?'БЕРЁТ КАРТЫ':
-      (state.phase==='throw'&&i===state.throwTurn?'МОЖЕТ ПОДКИДНУТЬ':
-      (i===state.attacker?'⚔ ХОДИТ':(i===state.defender?'🛡 ОТБИВАЕТСЯ':''))));
+      (state.taking&&i===state.defender?'БЕРЁТ':
+      (state.phase==='throw'&&i===state.throwTurn?'ПОДКИДЫВАЕТ':
+      (i===state.attacker?'ХОДИТ':(i===state.defender?'ОТБИВАЕТСЯ':''))));
     el.innerHTML='<div class="fanbacks">'+fan+'</div>'+
       '<div class="avatarwrap">'+(act===i&&!state.finished&&!state.resolving?timerHTML():'')+
       '<div class="avatar" style="background:'+BOT_COLORS[i-1]+'">'+BOT_FACES[i-1]+'</div>'+
       '<div class="badge">'+p.hand.length+'</div></div>'+
       '<span class="name">'+p.name+'</span>'+
-      (role?'<span class="role">'+role+'</span>':'');
+      '<span class="role">'+role+'</span>';
     seats.appendChild(el);
   });
 
@@ -1976,7 +2133,10 @@ function render(){
   /* баннер и сообщение */
   const bt=bannerText(),banner=$('banner');
   banner.textContent=bt;
-  banner.className=isHumanTurn()||state.flash?'mine':'';
+  const bannerShown=!!state.flash||isHumanTurn();
+  banner.className=(bannerShown?'mine show':'');
+  /* сообщение внизу стола не дублирует видимый баннер */
+  $('message').style.visibility=bannerShown?'hidden':'visible';
   if(bt!==lastBanner){lastBanner=bt;banner.classList.remove('pop');void banner.offsetWidth;banner.classList.add('pop')}
   $('message').textContent=state.message;
 
@@ -2015,15 +2175,20 @@ function render(){
     handEl.appendChild(el);
   });
 
-  /* кнопки действий */
+  /* кнопки действий: видны только когда действие доступно сейчас */
   const interact=canInteract();
-  $('take').disabled=!interact||state.defender!==0||state.phase!=='defend';
+  const canTake=interact&&state.defender===0&&state.phase==='defend';
+  $('take').style.display=canTake?'':'none';
+  $('take').disabled=!canTake;
+  const canPass=interact&&state.throwTurn===0&&state.phase==='throw'&&state.table.length>0;
   $('beat').textContent=state.phase==='throw'?'ПРОПУСТИТЬ':'БИТО ✓';
-  $('beat').disabled=!interact||state.throwTurn!==0||state.phase!=='throw'||state.table.length===0;
+  $('beat').style.display=canPass?'':'none';
+  $('beat').disabled=!canPass;
   const tr=$('transfer');
-  tr.style.display=state.mode==='transfer'?'':'none';
-  tr.disabled=!interact||state.defender!==0||state.phase!=='defend'||
-    !hand.some(c=>canTransfer(c,0));
+  const canTr=state.mode==='transfer'&&interact&&state.defender===0&&
+    state.phase==='defend'&&hand.some(c=>canTransfer(c,0));
+  tr.style.display=canTr?'':'none';
+  tr.disabled=!canTr;
 
   updateTimerUI();updateHintUI();
   /* Анимация новой карты проигрывается один раз, а не при каждой отрисовке. */
