@@ -66,11 +66,11 @@ h1{margin:2px 0 0;font-size:clamp(38px,11vw,56px);font-weight:950;letter-spacing
 .modecard.sel{border-color:var(--purple);box-shadow:0 0 0 1px var(--purple),0 10px 28px #995cff33;
   background:linear-gradient(165deg,#2c2350,#181d33)}
 .modecard.sel .check{background:var(--purple);border-color:var(--purple);color:#fff}
-.counts,.speeds,.throws{display:flex;gap:9px}
-.countbtn,.speedbtn,.throwbtn{flex:1;height:52px;border-radius:16px;font-size:20px;font-weight:900;
+.counts,.throws{display:flex;gap:9px}
+.countbtn,.throwbtn{flex:1;height:52px;border-radius:16px;font-size:20px;font-weight:900;
   background:linear-gradient(165deg,var(--panel2),#141a2a);border:2px solid #333f5c;transition:all .2s}
-.speedbtn,.throwbtn{font-size:15.5px;padding:0 6px}
-.countbtn.sel,.speedbtn.sel,.throwbtn.sel{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 22px #4ce3c12e;
+.throwbtn{font-size:15.5px;padding:0 6px}
+.countbtn.sel,.throwbtn.sel{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 8px 22px #4ce3c12e;
   background:linear-gradient(165deg,#173a3c,#14202e)}
 .playrow{display:grid;grid-template-columns:1.25fr .95fr;gap:10px;margin-top:16px}
 .playbtn{width:100%;padding:19px 10px;border-radius:18px;font-size:19px;font-weight:950;
@@ -308,7 +308,7 @@ h1{margin:2px 0 0;font-size:clamp(38px,11vw,56px);font-weight:950;letter-spacing
   .modecard{min-height:80px;padding:10px 12px}
   .modecard .ic{font-size:19px}.modecard .t{margin-top:4px;font-size:15px}
   .modecard .d{font-size:11.5px;line-height:1.35;margin-top:3px}
-  .countbtn,.speedbtn,.throwbtn{height:38px}
+  .countbtn,.throwbtn{height:38px}
   .playrow{margin-top:10px}
   .playbtn,.onlinebtn{padding:12px 7px}
   .playbtn{font-size:15px}.onlinebtn{font-size:12.5px}
@@ -1055,7 +1055,7 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
   .durak-panel{padding:2px 16px 14px}
   .lobby h2{margin:8px 2px 5px}
   .modecard{min-height:74px;padding:10px 12px}
-  .countbtn,.speedbtn,.throwbtn,.finishbtn,.pacebtn{min-height:42px;height:auto}
+  .countbtn,.throwbtn,.finishbtn,.pacebtn{min-height:42px;height:auto}
   .deckbtn{height:44px}
   /* игровой стол: соперники компактной строкой, центр свободен */
   #game{gap:0}
@@ -1239,12 +1239,6 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
       <div class="paces" id="paces">
         <button class="pacebtn sel" data-pace="30">Обычная<small>30 секунд на ход</small></button>
         <button class="pacebtn" data-pace="15">Быстрая<small>15 секунд на ход</small></button>
-      </div>
-      <h2>СКОРОСТЬ БОТОВ</h2>
-      <div class="speeds" id="speeds">
-        <button class="speedbtn sel" data-speed="calm">Спокойная</button>
-        <button class="speedbtn" data-speed="normal">Обычная</button>
-        <button class="speedbtn" data-speed="fast">Быстрая</button>
       </div>
       <div class="playrow">
         <button class="playbtn" id="start">▶ ИГРАТЬ С БОТАМИ</button>
@@ -1438,16 +1432,13 @@ const SEATS={
  5:[[12,3],[37,0.5],[63,0.5],[88,3]],
  6:[[10,3.5],[30,1],[50,0.5],[70,1],[90,3.5]]
 };
-/* Темп задаётся отдельно от правил: спокойный режим включён по умолчанию. */
-const SPEEDS={
-  calm:{think:[2400,3200],afterCard:1000,roundEnd:2500,flash:2800,cardAnim:520,bannerAnim:500},
-  normal:{think:[1400,1800],afterCard:800,roundEnd:1750,flash:2200,cardAnim:480,bannerAnim:460},
-  fast:{think:[900,1200],afterCard:550,roundEnd:1100,flash:1600,cardAnim:420,bannerAnim:400}
-};
+/* Боты всегда играют в спокойном темпе: настройки скорости ботов нет,
+   таймер хода человека (15/30 сек) — отдельная настройка партии. */
+const BOT_PACE={think:[2400,3200],afterCard:1000,roundEnd:2500,flash:2800,cardAnim:520,bannerAnim:500};
 let state=null,selectedIds=[],botTimer=null,paceTimer=null,flashTimer=null,inputLocked=false;
 let undoSnapshot=null; /* снимок перед карточной action человека: отмена до ответа соперника */
 let surrenderConfirmOpen=false,surrenderActionSeq=0;
-let chosenMode='throw',chosenCount=3,chosenSpeed='calm',chosenThrowMode='all',chosenDeckSize=36,lastBanner='',freshCardIds=[],gameSeq=0;
+let chosenMode='throw',chosenCount=3,chosenThrowMode='all',chosenDeckSize=36,lastBanner='',freshCardIds=[],gameSeq=0;
 let chosenFinishMode='classic',chosenTurnSeconds=30;
 const TIMER_CIRC=2*Math.PI*29;
 /* Скорость партии (таймер хода человека) — отдельная настройка от темпа ботов. */
@@ -1577,7 +1568,9 @@ function normalizeSave(raw){
   const s=raw.settings;
   if(s&&typeof s==='object'){
     if(s.mode==='throw'||s.mode==='transfer')save.settings.mode=s.mode;
-    if(s.speed==='calm'||s.speed==='normal'||s.speed==='fast')save.settings.speed=s.speed;
+    /* Скорости ботов больше нет: старое сохранение с normal/fast
+       нормализуется в спокойный темп calm. */
+    save.settings.speed='calm';
     if(s.throwMode==='all'||s.throwMode==='neighbors')save.settings.throwMode=s.throwMode;
     if(DECK_RANKS[s.deckSize])save.settings.deckSize=s.deckSize;
     if(Number.isInteger(s.count)&&s.count>=2&&s.count<=6)save.settings.count=s.count;
@@ -1608,7 +1601,7 @@ function loadSave(){
 let save=loadSave();
 function persistSave(){storageSet(JSON.stringify(save))}
 function saveSettings(){
-  save.settings={mode:chosenMode,count:chosenCount,speed:chosenSpeed,
+  save.settings={mode:chosenMode,count:chosenCount,speed:'calm',
     throwMode:chosenThrowMode,deckSize:chosenDeckSize,
     stickers:save.settings.stickers!==false,
     finishMode:chosenFinishMode,turnSeconds:chosenTurnSeconds};
@@ -2127,12 +2120,11 @@ function spawnVictoryEffect(){
   }
 }
 
-function pace(){return SPEEDS[state?state.speed:chosenSpeed]||SPEEDS.calm}
+function pace(){return BOT_PACE}
 function thinkDelay(){const range=pace().think;return Math.round(range[0]+Math.random()*(range[1]-range[0]))}
-function setSpeedVisual(speed){
-  const profile=SPEEDS[speed]||SPEEDS.calm;
-  document.documentElement.style.setProperty('--card-anim',profile.cardAnim+'ms');
-  document.documentElement.style.setProperty('--banner-anim',profile.bannerAnim+'ms');
+function setSpeedVisual(){
+  document.documentElement.style.setProperty('--card-anim',BOT_PACE.cardAnim+'ms');
+  document.documentElement.style.setProperty('--banner-anim',BOT_PACE.bannerAnim+'ms');
 }
 function clearTimers(){
   clearTimeout(botTimer);clearTimeout(paceTimer);clearTimeout(flashTimer);
@@ -2359,7 +2351,7 @@ function createInitialState(options){
      после первого завершённого отбоя лимит становится 6. Лимит также
      не больше руки защитника в начале раунда. */
   const defenderStartCount=players[defender].hand.length;
-  return {mode:options.mode,speed:options.speed,throwMode:options.throwMode||'all',
+  return {mode:options.mode,throwMode:options.throwMode||'all',
     finishMode:options.finishMode==='draw'?'draw':'classic',
     turnSeconds:options.turnSeconds===15?15:30,
     deckSize,gameId:options.gameId||newGameId(),rewardAmount:null,
@@ -2379,10 +2371,10 @@ function createInitialState(options){
 
 function startGame(){
   gameSeq++;clearTimers();inputLocked=false;selectedIds=[];undoSnapshot=null;freshCardIds=[];lastBanner='';
-  state=createInitialState({mode:chosenMode,count:chosenCount,speed:chosenSpeed,
+  state=createInitialState({mode:chosenMode,count:chosenCount,
     throwMode:chosenThrowMode,deckSize:chosenDeckSize,gameId:newGameId(),
     finishMode:chosenFinishMode,turnSeconds:chosenTurnSeconds});
-  setSpeedVisual(state.speed);
+  setSpeedVisual();
   HUB_SECTIONS.forEach(id=>$(id).classList.remove('active'));
   document.body.classList.add('in-game');
   $('game').style.display='flex';
@@ -3563,8 +3555,6 @@ function syncLobbyUI(){
     b.classList.toggle('sel',Number(b.dataset.deck)===chosenDeckSize));
   document.querySelectorAll('.throwbtn').forEach(b=>
     b.classList.toggle('sel',b.dataset.throw===chosenThrowMode));
-  document.querySelectorAll('.speedbtn').forEach(b=>
-    b.classList.toggle('sel',b.dataset.speed===chosenSpeed));
   document.querySelectorAll('.finishbtn').forEach(b=>
     b.classList.toggle('sel',b.dataset.finish===chosenFinishMode));
   document.querySelectorAll('.pacebtn').forEach(b=>
@@ -3579,12 +3569,11 @@ function syncLobbyUI(){
   const summary=$('heroSummary');
   if(summary){
     const players=chosenCount+(chosenCount>=5?' игроков':' игрока');
-    const speed={calm:'Боты: спокойные',normal:'Боты: обычные',fast:'Боты: быстрые'}[chosenSpeed];
     const chips=[chosenMode==='transfer'?'Переводной':'Подкидной',players,
       'Колода '+chosenDeckSize,
       chosenThrowMode==='neighbors'?'Подкидывают соседи':'Подкидывают все',
       chosenFinishMode==='draw'?'Завершение: ничья':'Завершение: классика',
-      'Ход: '+chosenTurnSeconds+' сек',speed];
+      'Ход: '+chosenTurnSeconds+' сек'];
     summary.innerHTML=chips.map(c=>'<span>'+c+'</span>').join('');
   }
 }
@@ -3609,12 +3598,6 @@ document.querySelectorAll('.throwbtn').forEach(btn=>{
     chosenThrowMode=btn.dataset.throw;syncLobbyUI();saveSettings();
   });
 });
-document.querySelectorAll('.speedbtn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    chosenSpeed=btn.dataset.speed;
-    setSpeedVisual(chosenSpeed);syncLobbyUI();saveSettings();
-  });
-});
 document.querySelectorAll('.finishbtn').forEach(btn=>{
   btn.addEventListener('click',()=>{
     chosenFinishMode=btn.dataset.finish;syncLobbyUI();saveSettings();
@@ -3630,7 +3613,7 @@ $('closeStore').addEventListener('click',closeStore);
 function toLobby(){
   gameSeq++;clearTimers();closeSurrenderConfirm(false);
   state=null;inputLocked=false;selectedIds=[];freshCardIds=[];undoSnapshot=null;
-  setSpeedVisual(chosenSpeed);
+  setSpeedVisual();
   $('overlay').style.display='none';
   showSection('home');
   updateBalanceUI();
@@ -3638,13 +3621,12 @@ function toLobby(){
 /* ---------- инициализация: сохранение, настройки, ежедневный бонус ---------- */
 chosenMode=save.settings.mode;
 chosenCount=save.settings.count;
-chosenSpeed=save.settings.speed;
 chosenThrowMode=save.settings.throwMode;
 chosenDeckSize=save.settings.deckSize;
 chosenFinishMode=save.settings.finishMode;
 chosenTurnSeconds=save.settings.turnSeconds;
 persistSave(); /* фиксируем миграцию/стартовый баланс ровно один раз */
-setSpeedVisual(chosenSpeed);
+setSpeedVisual();
 syncLobbyUI();
 buildStickerPanel();
 applyCosmetics();
