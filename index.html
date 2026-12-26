@@ -1122,6 +1122,14 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
   .dialog h2{font-size:23px;margin:7px 0 4px}
   .dialog .playbtn{margin-top:13px;padding:12px}
 }
+
+.account-card{border:1px solid #995cff55;border-radius:16px;padding:14px;margin:12px 0;
+  background:#17102e}
+.account-card input{width:100%;box-sizing:border-box;margin:6px 0;padding:10px;
+  border-radius:10px;border:1px solid #995cff55;background:#0d0820;color:#fff}
+.account-card button{margin:6px 6px 0 0;padding:10px 14px;border-radius:10px;
+  border:1px solid #995cff;background:#2c1a5e;color:#fff;font-weight:600}
+.account-id{font-family:monospace;word-break:break-all}
 </style>
 </head>
 <body>
@@ -1294,6 +1302,25 @@ body[data-table="goldarena"] #table{border:1px solid #ffc94d55;
       <div class="std">Ваши реакции и реакции ботов за игровым столом.</div>
     </div>
     <button class="switch" id="profileStickerToggle" role="switch" aria-checked="true" aria-label="Показывать стикеры"></button>
+  </div>
+
+  
+  <div class="sectitle"><h2>Аккаунт QVZR</h2><span>синхронизация</span></div>
+  <div class="account-card">
+    <div>ID игрока: <span class="account-id" id="accountId">—</span></div>
+    <div class="dd" id="accountStatus">Подключение к серверу…</div>
+    <button id="copyCreds" type="button">Скопировать ID и секрет</button>
+    <div id="migrationBox" style="display:none">
+      <p>На сервере уже есть прогресс, а на этом устройстве — локальный.
+      Перенести локальный баланс, покупки и статистику на сервер?
+      Локальная копия будет сохранена.</p>
+      <button id="migrationYes" type="button">Перенести локальный прогресс</button>
+      <button id="migrationNo" type="button">Оставить серверный</button>
+    </div>
+    <p>Вход на другом устройстве: введите ID и секрет существующего аккаунта.</p>
+    <input id="restoreId" placeholder="ID игрока (qvzr_…)" autocomplete="off">
+    <input id="restoreSecret" placeholder="Секретный ключ" autocomplete="off" type="password">
+    <button id="restoreAccount" type="button">Восстановить аккаунт</button>
   </div>
 
   <div class="sectitle" id="statsAnchor"><h2>Статистика</h2><span>считается по завершённым партиям</span></div>
@@ -1880,17 +1907,14 @@ function showToast(text){
   toastTimer=setTimeout(()=>el.classList.remove('show'),3400);
 }
 function updateBalanceUI(){
-  document.querySelectorAll('[data-balance]').forEach(el=>{el.textContent=save.balance});
+  document.querySelectorAll('[data-balance]').forEach(el=>{el.textContent=save.balance+(typeof serverOnline!=='undefined'&&account&&!serverOnline?' · офлайн':'')});
   renderProfileUI();
 }
 function checkDailyBonus(){
-  const today=warsawToday();
-  if(save.lastDailyBonus===today){updateDailyUI();return false}
-  save.lastDailyBonus=today;
-  save.balance+=DAILY_QVC;
-  persistSave();updateBalanceUI();updateDailyUI();
-  showToast('🎁 Ежедневный бонус: +'+DAILY_QVC+' QVC');
-  return true;
+  /* Stage A.2: бонус начисляет только сервер, локально не начисляем. */
+  updateDailyUI();
+  if(typeof serverDaily==='function')serverDaily();
+  return false;
 }
 function newGameId(){
   return 'g'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+'-'+(++gameSeq);
@@ -1906,7 +1930,8 @@ function grantGameReward(){
   const amount=(state.result.draw||!state.result.loserHuman)?WIN_QVC:LOSE_QVC;
   save.rewardedGameIds.push(state.gameId);
   if(save.rewardedGameIds.length>200)save.rewardedGameIds=save.rewardedGameIds.slice(-200);
-  save.balance+=amount;
+  /* Stage A.2: баланс локально не меняем — награду подтверждает сервер
+     по game_id; офлайн награда встаёт в очередь повторной отправки. */
   const st=save.stats;
   st.games++;
   if(state.result.draw)st.draws++;
@@ -1914,7 +1939,11 @@ function grantGameReward(){
   else st.wins++;
   st.earned+=amount;
   state.rewardAmount=amount;
+  state.rewardPending=true;
   persistSave();updateBalanceUI();
+  if(typeof queueServerReward==='function')
+    queueServerReward(state.gameId,
+      state.result.draw?'draw':(state.result.loserHuman?'loss':'win'));
   return amount;
 }
 function equippedItem(cat){return storeItem(save.equipped[cat])||storeItem(baseItemId(cat))}
@@ -1932,22 +1961,14 @@ function applyCosmetics(){
   renderProfileUI();
 }
 function buyItem(id){
-  const item=storeItem(id);
-  if(!item||save.owned.includes(id))return false;
-  if(save.balance<item.price)return false;
-  save.balance-=item.price;
-  save.owned.push(id);
-  save.equipped[item.cat]=id; /* покупка сразу надевается */
-  persistSave();updateBalanceUI();applyCosmetics();renderStore();
-  showToast('🛍 Куплено: '+item.name);
-  return true;
+  /* Stage A.2: покупка только через сервер. */
+  if(typeof serverBuy==='function')return serverBuy(id);
+  return false;
 }
 function equipItem(id){
-  const item=storeItem(id);
-  if(!item||!save.owned.includes(id))return false;
-  save.equipped[item.cat]=id;
-  persistSave();applyCosmetics();renderStore();
-  return true;
+  /* Stage A.2: экипировка только через сервер. */
+  if(typeof serverEquip==='function')return serverEquip(id);
+  return false;
 }
 let storeCategory='cardback';
 function previewHTML(item){
@@ -3195,7 +3216,9 @@ function render(){
     const rewardLine=$('rewardLine');
     if(reward>0){
       rewardLine.style.display='inline-flex';
-      rewardLine.innerHTML='🪙 +'+reward+' QVC <small>баланс: '+save.balance+' QVC</small>';
+      rewardLine.innerHTML=state.rewardPending
+        ?'🪙 +'+reward+' QVC <small>подтверждается сервером…</small>'
+        :'🪙 +'+reward+' QVC <small>баланс: '+save.balance+' QVC</small>';
     }else rewardLine.style.display='none';
     if(!state.fxShown){
       state.fxShown=true;
@@ -3618,6 +3641,303 @@ function toLobby(){
   showSection('home');
   updateBalanceUI();
 }
+
+/* ---------- Stage A.2: интеграция с сервером этапа A ----------
+   Баланс, бонус, награды, покупки и экипировка подтверждаются только
+   сервером https://qvzr-games-api.qvzr-games.workers.dev. Локальное
+   сохранение остаётся кэшем для офлайна и настроек; клиент сумму
+   награды не задаёт — сервер определяет её по результату партии. */
+const API_BASE='https://qvzr-games-api.qvzr-games.workers.dev';
+const ACCOUNT_KEY='qvzr_account';
+const PENDING_KEY='qvzr_pending_rewards';
+/* Соответствие id клиента -> id серверного каталога (категория+редкость,
+   цены совпадают: рубашки 300/700/1500, столы 500/1200/2500,
+   аватары 150/350/700, рамки 250/600/1200, эффекты 400/900/2000). */
+const SERVER_ITEM_ID={
+  'back-classic':'back_base','back-grid':'back_neon_grid',
+  'back-stars':'back_violet_crown','back-amethyst':'back_royal_spade',
+  'table-classic':'table_base','table-cosmos':'table_violet_felt',
+  'table-sapphire':'table_neon_arena','table-gold':'table_royal_club',
+  'avatar-classic':'avatar_base','avatar-robot':'avatar_cool',
+  'avatar-unicorn':'avatar_king','avatar-dragon':'avatar_joker',
+  'frame-classic':'frame_base','frame-neon':'frame_violet',
+  'frame-gold':'frame_silver','frame-rainbow':'frame_crown_gold',
+  'effect-classic':'effect_base','effect-confetti':'effect_sparks',
+  'effect-sparks':'effect_neon_rain','effect-goldrain':'effect_royal_fireworks'
+};
+const CLIENT_ITEM_ID={};
+Object.keys(SERVER_ITEM_ID).forEach(k=>{CLIENT_ITEM_ID[SERVER_ITEM_ID[k]]=k});
+const SERVER_CAT={cardback:'back',table:'table',avatar:'avatar',frame:'frame',effect:'effect'};
+let account=null;          /* {account_id,guest_secret,session_token,expires_at,migrated} */
+let serverOnline=false;    /* последний запрос к API успешен */
+let serverBusy=false;
+try{account=JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'null')}catch(e){account=null}
+function persistAccount(){
+  try{
+    if(account)localStorage.setItem(ACCOUNT_KEY,JSON.stringify(account));
+    else localStorage.removeItem(ACCOUNT_KEY);
+  }catch(e){}
+  renderAccountUI();
+}
+function pendingRewards(){
+  try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')}catch(e){return[]}
+}
+function setPendingRewards(list){
+  try{localStorage.setItem(PENDING_KEY,JSON.stringify(list.slice(-50)))}catch(e){}
+}
+async function api(path,opts){
+  opts=opts||{};
+  const headers={'content-type':'application/json'};
+  if(account&&account.session_token&&opts.auth!==false)
+    headers.authorization='Bearer '+account.session_token;
+  let res;
+  try{
+    res=await fetch(API_BASE+path,{method:opts.method||'GET',headers,
+      body:opts.body?JSON.stringify(opts.body):undefined});
+  }catch(e){serverOnline=false;updateBalanceUI();throw e}
+  serverOnline=true;
+  let data=null;
+  try{data=await res.json()}catch(e){}
+  if(res.status===401&&opts.auth!==false&&!opts._retried&&account&&account.guest_secret){
+    await restoreSession();
+    return api(path,Object.assign({},opts,{_retried:true}));
+  }
+  return {status:res.status,data:data||{}};
+}
+async function restoreSession(){
+  const r=await api('/auth/session',{method:'POST',auth:false,
+    body:{account_id:account.account_id,guest_secret:account.guest_secret}});
+  if(r.status!==200||!r.data.session_token)throw new Error('invalid_credentials');
+  account.session_token=r.data.session_token;
+  account.expires_at=r.data.expires_at;
+  persistAccount();
+  return r.data.me;
+}
+/* Сервер — источник истины: баланс, owned, equipped, статистика
+   перезаписывают локальный кэш. Настройки и стикеры остаются локальными. */
+function applyMe(me){
+  if(!me)return;
+  if(Number.isInteger(me.balance))save.balance=me.balance;
+  if(Array.isArray(me.owned_items)){
+    const owned=me.owned_items.map(id=>CLIENT_ITEM_ID[id]).filter(Boolean);
+    STORE_CATEGORIES.forEach(c=>{const b=baseItemId(c.id);
+      if(!owned.includes(b))owned.push(b)});
+    save.owned=owned;
+  }
+  if(me.equipped)STORE_CATEGORIES.forEach(c=>{
+    const cid=CLIENT_ITEM_ID[me.equipped[SERVER_CAT[c.id]]];
+    if(cid&&save.owned.includes(cid))save.equipped[c.id]=cid;
+  });
+  if(me.stats&&typeof me.stats==='object')
+    ['games','wins','losses','draws','earned'].forEach(k=>{
+      if(Number.isInteger(me.stats[k]))save.stats[k]=me.stats[k]});
+  persistSave();updateBalanceUI();applyCosmetics();renderStore();updateDailyUI();
+}
+function localProgressMeaningful(){
+  const nonBase=save.owned.some(id=>{const i=storeItem(id);return i&&i.rarity!=='base'});
+  return save.stats.games>0||nonBase||save.balance>STARTER_QVC+DAILY_QVC;
+}
+function backupLocalSave(){
+  try{
+    const key='qvzr_save_backup_'+warsawToday();
+    if(!localStorage.getItem(key))
+      localStorage.setItem(key,localStorage.getItem(SAVE_KEY)||JSON.stringify(save));
+    return key;
+  }catch(e){return null}
+}
+async function runMigration(){
+  backupLocalSave();
+  const localEquipped=Object.assign({},save.equipped);
+  const r=await api('/migrate/local',{method:'POST',body:{
+    balance:save.balance,
+    owned_items:save.owned.map(id=>SERVER_ITEM_ID[id]).filter(Boolean),
+    stats:save.stats}});
+  if(r.status===409){account.migrated=true;persistAccount();return 'already'}
+  if(r.status!==200)throw new Error('migration_failed');
+  account.migrated=true;persistAccount();
+  /* Эндпоинт миграции не принимает экипировку — надеваем локально
+     выбранные предметы отдельными запросами (они уже owned на сервере). */
+  for(const c of STORE_CATEGORIES){
+    const sid=SERVER_ITEM_ID[localEquipped[c.id]];
+    if(sid)await api('/store/equip',{method:'POST',body:{item_id:sid}});
+  }
+  const me=await api('/me');
+  applyMe(me.data.me);
+  showToast('☁ Прогресс перенесён на сервер: +'+r.data.imported_qvc+' QVC');
+  return 'done';
+}
+async function maybeMigrate(me){
+  if(!account||account.migrated)return;
+  if(!localProgressMeaningful()){
+    account.migrated=true;persistAccount();return;
+  }
+  const serverNonBase=(me.owned_items||[]).some(id=>!id.endsWith('_base'));
+  const serverFresh=me.balance<=STARTER_QVC&&!serverNonBase&&
+    !(me.stats&&me.stats.games>0);
+  if(serverFresh){await runMigration();return}
+  /* На сервере уже есть прогресс — автоматически ничего не
+     перезаписываем, выбор за пользователем (кнопки в профиле). */
+  account.migrationPending=true;persistAccount();
+  showToast('☁ На сервере уже есть прогресс. Перенос локального — в профиле.');
+}
+async function serverDaily(){
+  if(!account)return false;
+  if(account.dailySkippedDay===warsawToday())return false;
+  try{
+    const r=await api('/wallet/daily',{method:'POST',body:{}});
+    if(r.status!==200)return false;
+    save.lastDailyBonus=warsawToday();
+    if(Number.isInteger(r.data.balance))save.balance=r.data.balance;
+    persistSave();updateBalanceUI();updateDailyUI();
+    if(r.data.claimed)showToast('🎁 Ежедневный бонус: +'+DAILY_QVC+' QVC');
+    return !!r.data.claimed;
+  }catch(e){return false}
+}
+async function flushPendingRewards(){
+  let list=pendingRewards();
+  if(!list.length||!account)return;
+  const rest=[];
+  for(const item of list){
+    try{
+      const r=await api('/wallet/game-reward',{method:'POST',
+        body:{game_id:item.game_id,result:item.result}});
+      if(r.status!==200)rest.push(item);
+      else if(Number.isInteger(r.data.balance)){
+        save.balance=r.data.balance;persistSave();updateBalanceUI();
+      }
+    }catch(e){rest.push(item)}
+  }
+  setPendingRewards(rest);
+  if(rest.length<list.length){
+    const me=await api('/me').catch(()=>null);
+    if(me&&me.data.me)applyMe(me.data.me);
+  }
+}
+async function serverInit(){
+  if(serverBusy)return;
+  serverBusy=true;
+  try{
+    let me=null;
+    if(!account||!account.account_id){
+      const r=await api('/auth/guest',{method:'POST',auth:false,body:{}});
+      if(r.status!==201)throw new Error('guest_failed');
+      account={account_id:r.data.account_id,guest_secret:r.data.guest_secret,
+        session_token:r.data.session_token,expires_at:r.data.expires_at,
+        migrated:false};
+      persistAccount();
+      me=r.data.me;
+    }else{
+      const r=await api('/me');
+      if(r.status!==200)throw new Error('me_failed');
+      me=r.data.me;
+    }
+    const localDailyToday=save.lastDailyBonus===warsawToday();
+    const wasMigrated=!!account.migrated;
+    await maybeMigrate(me);
+    if(account.migrated&&!wasMigrated&&localDailyToday){
+      /* Сегодняшний локальный бонус уже вошёл в перенесённый баланс —
+         серверный за сегодня не запрашиваем, чтобы не задвоить. */
+      account.dailySkippedDay=warsawToday();persistAccount();
+      save.lastDailyBonus=warsawToday();persistSave();updateDailyUI();
+    }else{
+      await serverDaily();
+    }
+    await flushPendingRewards();
+    const fresh=await api('/me');
+    if(fresh.data.me)applyMe(fresh.data.me);
+  }catch(e){
+    serverOnline=false;updateBalanceUI();renderAccountUI();
+  }finally{serverBusy=false;renderAccountUI()}
+}
+async function serverBuy(id){
+  const item=storeItem(id);
+  if(!item||save.owned.includes(id))return false;
+  if(!account){showToast('☁ Магазин недоступен офлайн');return false}
+  try{
+    const r=await api('/store/buy',{method:'POST',body:{
+      item_id:SERVER_ITEM_ID[id],
+      idempotency_key:'buy-'+id+'-'+Date.now().toString(36)}});
+    if(r.status===402){showToast('Не хватает QVC');return false}
+    if(r.status===409){const me=await api('/me');applyMe(me.data.me);return false}
+    if(r.status!==200){showToast('☁ Покупка не прошла, попробуйте ещё раз');return false}
+    applyMe(r.data.me);
+    showToast('🛍 Куплено: '+item.name);
+    return true;
+  }catch(e){showToast('☁ Нет соединения с сервером');return false}
+}
+async function serverEquip(id){
+  const item=storeItem(id);
+  if(!item||!save.owned.includes(id))return false;
+  if(!account){showToast('☁ Экипировка недоступна офлайн');return false}
+  try{
+    const r=await api('/store/equip',{method:'POST',
+      body:{item_id:SERVER_ITEM_ID[id]}});
+    if(r.status!==200)return false;
+    applyMe(r.data.me);
+    return true;
+  }catch(e){showToast('☁ Нет соединения с сервером');return false}
+}
+function queueServerReward(gameId,result){
+  const list=pendingRewards();
+  if(!list.some(x=>x.game_id===gameId)){
+    list.push({game_id:gameId,result:result});
+    setPendingRewards(list);
+  }
+  flushPendingRewards();
+}
+function renderAccountUI(){
+  const idEl=$('accountId'),stEl=$('accountStatus'),migEl=$('migrationBox');
+  if(idEl)idEl.textContent=account&&account.account_id?account.account_id:'—';
+  if(stEl)stEl.textContent=!account?'Аккаунт ещё не создан (нет соединения)'
+    :serverOnline?'Подключено к серверу QVZR':'Офлайн: показан последний известный баланс';
+  if(migEl)migEl.style.display=
+    account&&account.migrationPending&&!account.migrated?'block':'none';
+}
+function wireAccountUI(){
+  const copyBtn=$('copyCreds'),restoreBtn=$('restoreAccount');
+  const migYes=$('migrationYes'),migNo=$('migrationNo');
+  if(copyBtn)copyBtn.addEventListener('click',async()=>{
+    if(!account)return;
+    if(!confirm('Показать секретный ключ аккаунта? Его нельзя никому передавать: с ним можно войти в ваш аккаунт.'))return;
+    const text=account.account_id+'\n'+account.guest_secret;
+    try{await navigator.clipboard.writeText(text);
+      showToast('ID и секрет скопированы');}
+    catch(e){prompt('Скопируйте ID и секрет вручную:',text)}
+  });
+  if(restoreBtn)restoreBtn.addEventListener('click',async()=>{
+    const id=($('restoreId').value||'').trim();
+    const secret=($('restoreSecret').value||'').trim();
+    if(!id||!secret){showToast('Введите ID и секрет');return}
+    const prev=account;
+    account={account_id:id,guest_secret:secret,session_token:null,migrated:false};
+    try{
+      const me=await restoreSession();
+      persistAccount();
+      await maybeMigrate(me);
+      await serverDaily();
+      await flushPendingRewards();
+      const fresh=await api('/me');
+      applyMe(fresh.data.me);
+      showToast('☁ Аккаунт восстановлен');
+    }catch(e){
+      account=prev;persistAccount();
+      showToast('Не удалось восстановить аккаунт');
+    }
+  });
+  if(migYes)migYes.addEventListener('click',async()=>{
+    try{account.migrationPending=false;await runMigration();
+      await serverDaily();}
+    catch(e){showToast('Перенос не удался')}
+    renderAccountUI();
+  });
+  if(migNo)migNo.addEventListener('click',async()=>{
+    account.migrated=true;account.migrationPending=false;persistAccount();
+    try{const me=await api('/me');applyMe(me.data.me)}catch(e){}
+    renderAccountUI();
+  });
+  window.addEventListener('online',()=>{serverInit()});
+}
+
 /* ---------- инициализация: сохранение, настройки, ежедневный бонус ---------- */
 chosenMode=save.settings.mode;
 chosenCount=save.settings.count;
@@ -3633,8 +3953,10 @@ applyCosmetics();
 updateBalanceUI();
 renderStore();
 renderOtherGames();
-checkDailyBonus();
 updateDailyUI();
+wireAccountUI();
+renderAccountUI();
+serverInit();
 renderProfileUI();
 showSection('home');
 document.querySelectorAll('[data-nav]').forEach(btn=>
